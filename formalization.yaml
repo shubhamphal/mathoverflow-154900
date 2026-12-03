@@ -1,0 +1,188 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Optimal Halfspace Truncations, Symmetry Breaking, and Extremal Polyhedra Jammed in k Disjoint Holes (MathOverflow 154900)"
+  description: >-
+    Self-contained Lean 4 resolution of MathOverflow question 154900 (posed by
+    Joseph O'Rourke on January 18, 2014, including Wlodek Kuperberg's
+    affine-invariant variant), together with the companion 25-page AMS LaTeX
+    paper in paper/mathoverflow_154900.tex. Over the two Mathlib imports
+    Mathlib.Analysis.Convex.Combination and
+    Mathlib.Analysis.InnerProductSpace.PiL2, proves boundary/solid cap
+    equivalence, attainment, polyhedral vertex dichotomy, and the Euclidean ball
+    Tammes formula in R^n (n >= 2); establishes concave 1D hypercube separation
+    duality, four-cycle fiber bounds, and exact uniqueness for C_n at
+    k = 2, 2^(n-1), 2^n, and k > 2^n; resolves every k >= 2 on the 3D
+    unit-circumradius cube C (d(C, 2) = 1, d(C, 3) = d(C, 4) = 2/3, chiral
+    Z_2 -> C_1 symmetry breaking at k = 5, unique rational equatorial 6-cycles
+    d(C, 6) = 2/(3 * sqrt 3), exact degree-12 algebraic S_3 optimum and
+    S_3 -> Z_2 symmetry breaking at k = 7, unique cuboctahedron corner cuts
+    d(C, 8) = 1/3, and d(C, k) = 0 for k >= 9); determines regular n-simplex
+    depths, universal polyhedral attainment of the extremal depth d_n^*(k) with
+    at most k + 2 * (n - 1) vertices, exact spectrum d_n^*(k) = k / (2 * (k - 1))
+    (2 <= k <= n + 1) and 1/2 (n + 2 <= k <= 2 * n) with simplex and
+    cross-polytope rigidity, uniform strict drop for k >= 2 * n + 1, and sharp
+    Theta_n(k^(-2/(n-1))) scaling (1/(8 * k) <= d_3^*(k) <= 108/k); and proves
+    the affine-invariant n-simplex characterization and sharp ellipsoid
+    minimality d_aff(K, 3) >= 1/4 for centrally symmetric convex bodies.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.MG"]
+  msc2020: ["52B10", "52A40", "51M16", "52A15", "52B12", "52C17"]
+
+sources:
+  - title: "Optimal Halfspace Truncations, Symmetry Breaking, and Extremal Polyhedra Jammed in k Disjoint Holes"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_154900.tex"
+    relationship: "other"
+    note: "Original resolution of MathOverflow question 154900 across arbitrary dimension n >= 2 and in full detail for R^3, covering hypercube truncation duality, 3-cube parity/equatorial/cuboctahedron rigidity and k = 5, 7 spontaneous symmetry breaking, universal polyhedral attainment, Radon-Rankin cross-polytope rigidity, sharp large-k asymptotics, and affine-invariant jamming extremals; formalized in Mathoverflow154900.lean with AMS paper paper/mathoverflow_154900.{tex,pdf}."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Convex polyhedra jammed in k disjoint holes"
+    authors:
+      - "Joseph O'Rourke"
+    type: "website"
+    location: "https://mathoverflow.net/questions/154900"
+    relationship: "background"
+    note: "Source MathOverflow question 154900 (asked January 18, 2014), asking for the optimal k-hole jamming depth d(P, k) of unit-circumradius convex polyhedra P in R^3 (in particular the inscribed cube across k = 2, 3, 5, 8 and cuboctahedron corner truncations) and for the extremal polyhedra maximizing d(P, k), together with Wlodek Kuperberg's comment thread on the regular tetrahedron, unit ball, and affine-invariant variant."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    Complete proof over two Mathlib imports of all fifteen exported theorems in
+    Mathoverflow154900, covering boundary/solid cap equivalence, attainment,
+    polyhedral vertex dichotomy, the Euclidean ball Tammes formula, concave 1D
+    hypercube separation duality, four-cycle fiber upper bounds and exact C_n
+    regimes, the complete 3-cube profile for every k >= 2 (including k = 5 and
+    k = 7 symmetry breaking, k = 6 rational equatorial 6-cycles, and k = 8
+    cuboctahedron uniqueness), regular n-simplex depths, universal polyhedral
+    attainment of d_n^*(k), exact spectrum and simplex/cross-polytope rigidity
+    for 2 <= k <= 2 * n, strict drop for k >= 2 * n + 1, sharp
+    Theta_n(k^(-2/(n-1))) asymptotics, and affine-invariant simplex and
+    ellipsoid extremals.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 2 hours end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 154900 (January 18, 2014); formalized directly over Mathlib.Analysis.Convex.Combination and Mathlib.Analysis.InnerProductSpace.PiL2 without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+  notes: "Human author directed problem selection, prior-art verification, and submission review; Gemini agents discovered the hypercube, symmetry-breaking, extremal-polytope, rigidity, asymptotic, and affine-invariant theorems, formalized Mathoverflow154900.lean, and prepared paper/mathoverflow_154900.tex."
+
+fidelity:
+  divergences: >-
+    None. Full-dimensional convex polyhedra are convex hulls of finite sets with
+    nonempty interior normalized to exact minimum circumscribed ball radius 1;
+    open surface truncation caps {x in frontier P | h_P(u) - d < <u, x>} of
+    proper depth 0 < d < w_P(u) match the disjoint topological open surface
+    disks cut by planar holes of depth d; jammingDepth P k takes the exact
+    supremum of admissible equal hole depths; unitCube = [-1/sqrt 3, 1/sqrt 3]^3
+    and regularTetrahedron are inscribed in the unit sphere with minimum
+    circumradius 1; and the cuboctahedron corner cuts are proved uniquely
+    optimal at k = 8 with exact orthogonal depth d(unitCube, 8) = 1/3 (while
+    2/(3 * sqrt 3) is proved to be the exact 6-hole depth d(unitCube, 6)).
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel, leanchecker, and comparator across all fifteen exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity check against MathOverflow question 154900, independent computational verification of all explicit witnesses and algebraic constants, and programmatic declaration-level alignment check against paper/mathoverflow_154900.tex."
+
+alignment:
+  namespace: "Mathoverflow154900"
+  statements:
+    - source: "Theorem 2.1 (paper/mathoverflow_154900.tex); boundary/solid cap equivalence, attainment, and two-hole formula"
+      lean: "Mathoverflow154900.surfaceCap_disjoint_iff_and_attainment"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves equivalence of open boundary-cap and open solid-cap disjointness, automatic width bounds, attainment of d(P, k) > 0, and d(P, 2) = diam(P) / 2 for convex bodies in R^n (n >= 2)."
+    - source: "Theorem 2.2 (paper/mathoverflow_154900.tex); polyhedral vertex dichotomy and Euclidean ball Tammes criterion"
+      lean: "Mathoverflow154900.polytope_vertex_dichotomy_and_ball_pos"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d(P, k) > 0 iff 1 <= k <= |V| for a full-dimensional polytope with extreme-point set V, and proves d(B^n, k) > 0 for all k >= 1 with exact Tammes admissibility criterion."
+    - source: "Theorem 3.1 (paper/mathoverflow_154900.tex); concave 1D hypercube separation duality"
+      lean: "Mathoverflow154900.hypercube_cap_disjoint_iff"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves that C_n belongs to P_n^1 and that u in (S^(n-1))^k is admissible for C_n at depth d > 0 iff sqrt(n) * d <= cubePairSep (u i) (u j) for all i != j, with finite breakpoint attainment."
+    - source: "Theorem 3.2 (paper/mathoverflow_154900.tex); hypercube four-cycle bounds and exact regimes k = 2, 2^(n-1), 2^n"
+      lean: "Mathoverflow154900.hypercube_four_cycle_and_exact_regimes"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves three four-cycle fiber upper bounds on d(C_n, k), exact values and uniqueness at k = 2 (depth 1), k = 2^(n-1) (depth 2/n, strict drop at 2^(n-1) + 1), and k = 2^n (depth 1/n), and vanishing for k > 2^n."
+    - source: "Theorem 4.1 (paper/mathoverflow_154900.tex); exact parity plateau and uniqueness at k = 3 and k = 4 on the 3-cube"
+      lean: "Mathoverflow154900.cube_three_and_four_eq_unique"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d(C, 3) = d(C, 4) = 2/3 and characterizes optimal 3-hole and 4-hole configurations as distinct corners of a single parity tetrahedron."
+    - source: "Theorem 4.2 (paper/mathoverflow_154900.tex); chiral Z_2 -> C_1 symmetry breaking and bounds at k = 5 on the 3-cube"
+      lean: "Mathoverflow154900.cube_five_chiral_symmetry_breaking"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves 3507 / (5000 * sqrt 3) < 439 / (625 * sqrt 3) < d(C, 5) < 427 / 1000 and d < 3507 / (5000 * sqrt 3) for every Z_2-symmetric P_5 configuration."
+    - source: "Theorem 4.3 (paper/mathoverflow_154900.tex); exact value and uniqueness of rational equatorial 6-cycles at k = 6 on the 3-cube"
+      lean: "Mathoverflow154900.cube_six_eq_unique"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d(C, 6) = 2 / (3 * sqrt 3) and proves that u is optimal iff u is one of the four antipodal rational equatorial 6-cycles with coordinates (+-2/3, +-2/3, -+1/3)."
+    - source: "Theorem 4.4 (paper/mathoverflow_154900.tex); exact degree-12 S_3 optimum and S_3 -> Z_2 symmetry breaking at k = 7 on the 3-cube"
+      lean: "Mathoverflow154900.cube_seven_symmetry_breaking"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Certifies the exact S_3-symmetric maximum s_7 as a root of cubeSevenSymPoly in (302027/(500000*sqrt 3), 302029/(500000*sqrt 3)) and proves s_7 < 302031/(500000*sqrt 3) < d(C, 7) <= 2 * sqrt 7 / 15."
+    - source: "Theorem 4.5 (paper/mathoverflow_154900.tex); exact cuboctahedron corner rigidity at k = 8 and vanishing for k >= 9 on the 3-cube"
+      lean: "Mathoverflow154900.cube_eight_and_beyond"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d(C, 8) = 1/3 < 2/(3 * sqrt 3) = d(C, 6), uniqueness of the eight cuboctahedron corner normals up to permutation, and d(C, k) = 0 for all k >= 9."
+    - source: "Theorem 5.1 (paper/mathoverflow_154900.tex); exact k-hole jamming depth of regular unit n-simplices"
+      lean: "Mathoverflow154900.regular_simplex_jammingDepth"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d(Delta_n, k) = (1/2) * sqrt((n + 1) * k / (n * (k - 1))) for 2 <= k <= n + 1 and 0 for k > n + 1, yielding d(T, 2) = sqrt 6 / 3, d(T, 3) = sqrt 2 / 2, and d(T, 4) = 2/3."
+    - source: "Theorem 5.2 (paper/mathoverflow_154900.tex); universal polyhedral attainment of extremal depth d_n^*(k)"
+      lean: "Mathoverflow154900.extremal_polytope_exists"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves that for all n >= 2 and k >= 2, d_n^*(k) equals the supremum over all unit-circumradius convex bodies and is attained by a unit-circumradius polytope with at most k + 2 * (n - 1) vertices."
+    - source: "Theorem 5.3 (paper/mathoverflow_154900.tex); exact extremal spectrum, simplex and cross-polytope rigidity, and strict drop"
+      lean: "Mathoverflow154900.extremal_depth_spectrum_and_rigidity"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d_n^*(k) = k / (2 * (k - 1)) for 2 <= k <= n + 1 (regular-simplex rigidity at n + 1), d_n^*(k) = 1/2 for n + 2 <= k <= 2 * n (regular-cross-polytope rigidity at 2 * n), uniform strict drop for k >= 2 * n + 1, and d(unitTriangularBipyramid, 3) = 3/4."
+    - source: "Theorem 5.4 (paper/mathoverflow_154900.tex); sharp asymptotic scaling of extremal k-hole depth"
+      lean: "Mathoverflow154900.extremal_depth_asymptotic_scaling"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves d_n^*(k) = Theta_n(k^(-2/(n-1))) for all n >= 2 and k >= 2, with explicit bounds 1 / (8 * k) <= d_3^*(k) <= 108 / k in R^3."
+    - source: "Theorem 6.1 (paper/mathoverflow_154900.tex); affine-invariant jamming depth, simplex characterization, and ellipsoid minimality"
+      lean: "Mathoverflow154900.affine_jammingDepth_extremals"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Proves affine invariance, 0 <= d_aff(K, k) <= 1/2, d_aff(K, n + 1) = 1/2 iff K is an n-simplex, d_aff(E, 3) = 1/4 for ellipsoids, d_aff(B^3, 4) = (3 - sqrt 3) / 6, and d_aff(K, 3) >= 1/4 for centrally symmetric convex bodies."
+    - source: "Theorem 6.2 (paper/mathoverflow_154900.tex); complete three-dimensional resolution of MathOverflow 154900"
+      lean: "Mathoverflow154900.mathoverflow_154900"
+      module: "Mathoverflow154900"
+      status: "proved"
+      note: "Combines the full 3-cube profile for all k >= 2, universal polyhedral attainment and exact extremal depths/rigidity/asymptotics in R^3, and the affine-invariant tetrahedron and centrally symmetric body extremals."

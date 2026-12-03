@@ -1,0 +1,978 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{array,booktabs,enumitem}
+\usepackage[margin=1in]{geometry}
+\usepackage{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+
+\setlength{\emergencystretch}{1.6em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=2pt,topsep=4pt}
+\setlist[itemize]{leftmargin=1.8em,itemsep=2pt,topsep=4pt}
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leanid}[1]{{\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}}}
+\newcommand{\leandecl}[2]{{\renewcommand{\_}{\textunderscore\allowbreak}\texttt{#1}} (\texttt{\#L#2})}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{doi:#1}}}
+
+\title[Extremal Polyhedra Jammed in $k$ Disjoint Holes]{Optimal Halfspace Truncations, Symmetry Breaking, and Extremal Polyhedra Jammed in $k$ Disjoint Holes}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 52B10, 52A40; Secondary 51M16, 52A15, 52B12, 52C17}
+\keywords{Convex polyhedra, convex bodies, halfspace surface caps, support function, hypercube truncations, symmetry breaking, cross-polytope rigidity, spherical cap packing, affine-invariant functionals}
+
+\begin{document}
+
+\begin{abstract}
+For a convex body $P \subset \mathbb{R}^n$ ($n \ge 2$) and an integer $k \ge 2$, let the $k$-hole jamming depth $d(P, k)$ be the supremum of all $d > 0$ for which there exist unit vectors $u_1, \dots, u_k \in S^{n-1}$ whose open boundary caps $C_P(u_i, d) = \{x \in \partial P : \langle u_i, x \rangle > h_P(u_i) - d\}$ are pairwise disjoint, where $h_P(u) = \sup_{x \in P} \langle u, x \rangle$. Motivated by a problem posed in 2014 on convex polyhedra jammed into $k$ planar holes of equal depth, we resolve the polyhedral, cubic, extremal, and affine-invariant problems in arbitrary dimension $n \ge 2$ and in complete detail for $n = 3$.
+
+For the unit-circumradius $n$-hypercube $C_n = [-1/\sqrt{n}, 1/\sqrt{n}]^n$, we reduce pairwise cap disjointness to a concave one-dimensional piecewise-linear separation functional, establish three four-cycle fiber upper bounds, and determine $d(C_n, k)$ with uniqueness of maximizers for $k \in \{2, 2^{n-1}, 2^n\}$ and $k > 2^n$. For the three-dimensional unit-circumradius cube $C = C_3$, we resolve every $k \ge 2$: $d(C, 2) = 1$, $d(C, 3) = d(C, 4) = 2/3$ (uniquely the parity-tetrahedron corner configurations), $d(C, 6) = 2/(3\sqrt{3})$ (uniquely the four antipodal rational equatorial $6$-cycles with coordinates $(\pm 2/3, \pm 2/3, \mp 1/3)$), $d(C, 8) = 1/3$ (uniquely the eight cuboctahedron corner cuts, clarifying the constant $1/3 < 2/(3\sqrt{3})$), and $d(C, k) = 0$ for all $k \ge 9$. At the two remaining regimes $k = 5$ and $k = 7$, we prove strict spontaneous symmetry breaking: at $k = 5$, every $\mathbb{Z}_2$-symmetric configuration has depth below $3507/(5000\sqrt{3}) \approx 0.404953$, whereas an explicit chiral configuration certifies $439/(625\sqrt{3}) \approx 0.405531 < d(C, 5) < 0.427$; at $k = 7$, the exact $S_3$-symmetric maximum $s_7 \approx 0.3487511$ is a certified root of an explicit degree-$12$ integer polynomial and is strictly exceeded by a $\mathbb{Z}_2$-symmetric configuration achieving $d(C, 7) > 302031/(500000\sqrt{3}) \approx 0.3487554$, while $d(C, 7) \le 2\sqrt{7}/15 \approx 0.352767$.
+
+Over all unit-circumradius convex bodies and polytopes in $\mathbb{R}^n$, we prove that the extremal depth $d_n^*(k)$ is always attained by a unit-circumradius polytope with at most $k + 2(n - 1)$ vertices, determine the exact spectrum $d_n^*(k) = k/(2(k - 1))$ for $2 \le k \le n + 1$ (with regular-simplex uniqueness at $k = n + 1$) and $d_n^*(k) = 1/2$ for $n + 2 \le k \le 2n$ (with regular-cross-polytope uniqueness at $k = 2n$), prove a uniform strict drop $d_n^*(k) \le 1/2 - \varepsilon_n$ for all $k \ge 2n + 1$, and establish the sharp asymptotic order $d_n^*(k) = \Theta_n(k^{-2/(n-1)})$ (in particular, $1/(8k) \le d_3^*(k) \le 108/k$). Finally, for the affine-invariant relative-width jamming depth $d_{\mathrm{aff}}(K, k)$, we prove that $d_{\mathrm{aff}}(K, n + 1) = 1/2$ characterizes $n$-simplices and that ellipsoids uniquely achieve the sharp minimum $d_{\mathrm{aff}}(K, 3) = 1/4$ among all centrally symmetric convex bodies.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Formulation of the problem}
+
+In January 2014, Joseph O'Rourke \cite{ORourke2014} introduced a geometric optimization problem modeling how deeply a convex polyhedron $P \subset \mathbb{R}^3$ can be jammed simultaneously into $k$ disjoint planar holes cut into flat walls. Fix a convex body $P \subset \mathbb{R}^n$ ($n \ge 2$), meaning a compact convex set with nonempty interior $\mathrm{int}(P) \ne \emptyset$. For any direction $u \in \mathbb{R}^n$, define its support height and directional width \cite{Schneider2014} by
+\[
+h_P(u) = \sup_{x \in P} \langle u, x \rangle, \qquad w_P(u) = h_P(u) + h_P(-u).
+\]
+When $\|u\| = 1$ and $d > 0$, the hyperplane $\{x \in \mathbb{R}^n : \langle u, x \rangle = h_P(u) - d\}$ sits at orthogonal depth $d$ below the supporting hyperplane of $P$ with outer normal $u$, slicing off the open solid cap and open boundary (surface) cap
+\[
+\widehat{C}_P(u, d) = \{x \in P : \langle u, x \rangle > h_P(u) - d\},
+\]
+\[
+C_P(u, d) = \{x \in \partial P : \langle u, x \rangle > h_P(u) - d\}.
+\]
+A $k$-tuple of directions $u = (u_1, \dots, u_k) \in (S^{n-1})^k$ is \emph{admissible at depth} $d > 0$ for $P$ if $d < w_P(u_i)$ for every $i$ (so no single cut removes all of $\partial P$) and the surface caps $C_P(u_1, d), \dots, C_P(u_k, d)$ are pairwise disjoint (so their closures may share boundary points, as when adjacent planar cuts meet along an edge or at a midpoint, while their relative interiors on $\partial P$ do not overlap). The \emph{$k$-hole jamming depth} of $P$ is
+\[
+d(P, k) = \sup\{d > 0 : \exists\, u \in (S^{n-1})^k \text{ admissible at } d\},
+\]
+with the convention $d(P, k) = 0$ when no positive depth is admissible. A configuration $u \in (S^{n-1})^k$ is \emph{optimal} for $P$ if it is admissible at depth $d = d(P, k)$.
+
+To compare distinct polyhedra on a common scale, normalize $P$ to have \emph{unit minimum circumradius}: there exists $c \in \mathbb{R}^n$ with $P \subset B(c, 1)$, and no $c \in \mathbb{R}^n$ and $r < 1$ satisfy $P \subset B(c, r)$, where $B(c, r) = \{x \in \mathbb{R}^n : \|x - c\| \le r\}$. Denote by $\mathcal{K}_n^1$ the class of unit-circumradius convex bodies in $\mathbb{R}^n$ and by $\mathcal{P}_n^1 \subset \mathcal{K}_n^1$ the subclass of unit-circumradius convex polytopes (convex hulls of finite sets with nonempty interior \cite{Grunbaum2003}). Define the \emph{extremal $k$-hole jamming depth}
+\[
+d_n^*(k) = \sup_{P \in \mathcal{P}_n^1} d(P, k).
+\]
+
+Joseph O'Rourke \cite{ORourke2014} focused on the three-dimensional unit-circumradius cube
+\[
+C = C_3 = [-1/\sqrt{3}, 1/\sqrt{3}]^3 \in \mathcal{P}_3^1
+\]
+(of side length $2/\sqrt{3}$ and corner-to-corner diameter $2$); the question and its accompanying discussion with Wlodek Kuperberg \cite{ORourke2014} also singled out the regular unit-circumradius tetrahedron $T \in \mathcal{P}_3^1$ and the unit ball $B^3 = B(0, 1)$, raising three overarching problems:
+
+\begin{enumerate}
+\item Determine the optimal truncations and exact values of $d(C, k)$ for the unit cube $C$, especially for $k = 4$, for $k = 8$ (conjecturing the eight symmetric corner cuts yielding a cuboctahedron), and for the intermediate values $k \in \{3, 5, 6, 7\}$ as well as $k \ge 9$.
+\item Fix $k$ (for instance $k = 4$) and determine the polyhedron $P \in \mathcal{P}_3^1$ maximizing $d(P, k)$, comparing in particular the regular tetrahedron, cube, octahedron, and unit ball $B^3 = B(0, 1)$, where cap packing recovers the Tammes problem \cite{Boroczky2004,FejesTothKuperberg2023,HabichtVanDerWaerden1951,MusinTarasov2015,Tammes1930}.
+\item As suggested in the accompanying discussion by Wlodek Kuperberg \cite{ORourke2014}, study an affine-invariant formulation of $k$-hole depth and compare extremal convex bodies under affine normalization.
+\end{enumerate}
+
+\subsection{Summary of main results}
+
+We give a complete solution across all three regimes and extend the structural, hypercube, simplex, extremal, and affine-invariant theorems to every dimension $n \ge 2$. Throughout the paper, all proofs have been machine-verified from first principles; Section 7 records the exact correspondence with the accompanying formalization.
+
+\textbf{Foundations and the Euclidean ball (Section 2).} Theorem 2.1 establishes that for every convex body $P \subset \mathbb{R}^n$ ($n \ge 2$), disjointness of the open surface caps $C_P(u_1, d)$ and $C_P(u_2, d)$ is equivalent to disjointness of the open solid caps $\widehat{C}_P(u_1, d)$ and $\widehat{C}_P(u_2, d)$, which in turn defines a closed condition in $(u_1, u_2, d)$ with automatic width cap $d \le w_P(u_i)$ and $d(P, k) \le \mathrm{diam}(P)/2$ for $k \ge 2$; hence by compactness every $d(P, k) > 0$ is attained by an optimal configuration, and $d(P, 2) = \mathrm{diam}(P)/2$. Theorem 2.2 proves the sharp polyhedral vertex dichotomy: for a convex polytope $P = \mathrm{conv}(V)$ with extreme-point set $V$, one has $d(P, k) > 0$ if and only if $1 \le k \le |V|$, and $d(P, k) = 0$ for all $k > |V|$. By contrast, the unit ball $B^n = B(0, 1)$ satisfies $d(B^n, k) > 0$ for every $k \ge 1$, with exact admissibility criterion $d \le 1 - \sqrt{(1 + \langle u_i, u_j \rangle)/2}$, reducing $d(B^n, k)$ to the classical Tammes spherical cap-packing radius \cite{Boroczky2004,Tammes1930}.
+
+\textbf{The $n$-dimensional hypercube (Section 3).} For $C_n = [-1/\sqrt{n}, 1/\sqrt{n}]^n$, Theorem 3.1 reduces pairwise cap disjointness to the one-dimensional concave piecewise-linear functional
+\[
+\Phi_n(u, v) = \sup_{t \in [0, 1]} 2 \sum_{r : u_r v_r < 0} \min(t |u_r|, (1 - t)|v_r|),
+\]
+proving that $u \in (S^{n-1})^k$ is admissible at depth $d > 0$ if and only if $\sqrt{n}\, d \le \Phi_n(u_i, u_j)$ for all $i \ne j$, and that the supremum in $\Phi_n(u, v)$ is attained at one of the at most $n$ breakpoints $t = |v_r|/(|u_r| + |v_r|)$ with $u_r v_r < 0$ (or $t = 0$ when no opposing coordinate exists). Theorem 3.2 introduces a four-cycle fiber inequality over each two-coordinate slice $(r_1, r_2)$, yielding three explicit upper bounds on $d(C_n, k)$ for $k > 2^{n-2}$, $3k > 5 \cdot 2^{n-2}$, and $k > 2^{n-1}$, together with the exact values and complete uniqueness characterizations:
+\begin{itemize}
+\item $d(C_n, 2) = 1$, uniquely attained by antipodal pairs of corner normals $(\pm 1, \dots, \pm 1)/\sqrt{n}$;
+\item $d(C_n, 2^{n-1}) = 2/n$, uniquely attained by either parity half-cube $\{\varepsilon \in \{\pm 1\}^n : \prod_r \varepsilon_r = p\}/\sqrt{n}$ with $p \in \{\pm 1\}$, with strict drop $d(C_n, 2^{n-1} + 1) < 2/n$;
+\item $d(C_n, 2^n) = 1/n$, uniquely attained by all $2^n$ corner normals;
+\item $d(C_n, k) = 0$ for all $k > 2^n$, while $d(C_n, k) > 0$ for all $1 \le k \le 2^n$.
+\end{itemize}
+
+\textbf{Complete spectrum and symmetry breaking on the $3$-cube (Section 4).} Theorems 4.1--4.5 resolve every hole count $k \ge 2$ on the three-dimensional unit-circumradius cube $C = C_3$, summarized in Table 1. Four striking geometric phenomena emerge:
+
+\begin{enumerate}
+\item \emph{Parity plateau at $k = 3, 4$}: $d(C, 3) = d(C, 4) = 2/3$, so adding a fourth hole incurs zero loss of depth, and every optimal $3$-hole or $4$-hole configuration selects distinct corners from a single inscribed regular tetrahedron of $C$.
+\item \emph{Chiral $\mathbb{Z}_2 \to C_1$ symmetry breaking at $k = 5$}: once $k > 4$, sign-orthant injectivity selects a $5$-vertex induced subgraph of the cube graph $Q_3$, and avoiding a $4$-cycle forces the unique tree isomorphism type $P_5$ (a path of length $4$). Although $P_5$ admits a natural $\mathbb{Z}_2$ cube automorphism exchanging its ends and fixing its middle vertex, every $\mathbb{Z}_2$-symmetric configuration satisfies $d < 3507/(5000\sqrt{3}) \approx 0.40495348$, whereas an explicit chiral configuration breaks the $\mathbb{Z}_2$ symmetry and certifies $d(C, 5) > 439/(625\sqrt{3}) \approx 0.40553083$ (a strict gap exceeding $5.77 \times 10^{-4}$), alongside the global upper bound $d(C, 5) < 0.427$.
+\item \emph{Rational equatorial $6$-cycles at $k = 6$}: $d(C, 6) = 2/(3\sqrt{3}) \approx 0.38490018$, and the optimal configurations are \emph{not} corner normals but uniquely the four antipodal $D_{3d}$-symmetric $6$-cycles of rational unit vectors obtained by omitting two antipodal corners of $C$ and tilting each remaining normal to $(\pm 2/3, \pm 2/3, \mp 1/3)$.
+\item \emph{Algebraic $S_3 \to \mathbb{Z}_2$ symmetry breaking at $k = 7$ and exact cuboctahedron rigidity at $k = 8$}: omitting one corner of $C$ leaves a $7$-vertex subgraph of $Q_3$ with full $S_3$ symmetry around the opposite corner. We prove that the exact maximum of $d$ over all $S_3$-symmetric $7$-hole configurations is the root $s_7 \approx 0.34875109$ of an explicit degree-$12$ integer polynomial $P_7(s) = 0$ lying in $(302027/(500000\sqrt{3}), 302029/(500000\sqrt{3}))$, and that an explicit $\mathbb{Z}_2$-symmetric perturbation strictly beats $s_7$ with $d(C, 7) > 302031/(500000\sqrt{3}) \approx 0.34875536$, while $d(C, 7) \le 2\sqrt{7}/15 \approx 0.35276684$. At $k = 8$, we prove Joseph O'Rourke's cuboctahedron conjecture---the eight corner normals $(\pm 1, \pm 1, \pm 1)/\sqrt{3}$ are the unique optimal configuration---and clarify the exact constant $d(C, 8) = 1/3 \approx 0.33333333$. Indeed, in direction $u = (1, 1, 1)/\sqrt{3}$, the apex $(1, 1, 1)/\sqrt{3}$ has support height $1$ while the three edge midpoints $(1, 1, 0)/\sqrt{3}$, $(1, 0, 1)/\sqrt{3}$, $(0, 1, 1)/\sqrt{3}$ have inner product $2/3$, giving orthogonal cut depth $1 - 2/3 = 1/3$ (one-sixth of the corner diameter $2$); the number $2/(3\sqrt{3}) \approx 0.38490018$ mentioned in \cite{ORourke2014} is one-third of the edge length $2/\sqrt{3}$ and turns out instead to be the exact $6$-hole depth $d(C, 6) > d(C, 8)$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete $k$-hole jamming depth spectrum of the unit-circumradius cube $C = [-1/\sqrt{3}, 1/\sqrt{3}]^3$.}
+\label{tab:cube}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+$k$ & $d(C, k)$ (exact or certified) & Decimal & Optimal symmetry and rigidity \\
+\midrule
+$2$ & $1$ & $1.00000000$ & Unique: $4$ antipodal corner pairs \\
+$3$ & $2/3$ & $0.66666667$ & Unique: $3$ corners of a parity tetrahedron \\
+$4$ & $2/3$ & $0.66666667$ & Unique: $2$ parity tetrahedra ($T_d$) \\
+$5$ & $(439/(625\sqrt{3}),\, 427/1000)$ & $(0.40553083,\, 0.427)$ & Chiral: $d_{\mathrm{sym}} < 0.40495348$ \\
+$6$ & $2/(3\sqrt{3})$ & $0.38490018$ & Unique: $4$ cycles $(\pm\tfrac{2}{3},\pm\tfrac{2}{3},\mp\tfrac{1}{3})$ \\
+$7$ & $(302031/(500000\sqrt{3}),\, 2\sqrt{7}/15]$ & $(0.34875536,\, 0.35276684]$ & $S_3 \to \mathbb{Z}_2$: $s_7 \approx 0.34875109$ \\
+$8$ & $1/3$ & $0.33333333$ & Unique: $8$ cuboctahedron corners ($O_h$) \\
+$\ge 9$ & $0$ & $0.00000000$ & No admissible positive depth \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Regular simplices, extremal polytopes, cross-polytope rigidity, and asymptotics (Section 5).} Theorem 5.1 determines $d(\Delta_n, k)$ for every regular unit-circumradius $n$-simplex $\Delta_n$:
+\[
+d(\Delta_n, k) = \frac{1}{2}\sqrt{\frac{(n + 1)k}{n(k - 1)}} \;(2 \le k \le n + 1),
+\qquad d(\Delta_n, k) = 0 \quad (k > n + 1),
+\]
+giving $d(T, 2) = \sqrt{6}/3$, $d(T, 3) = \sqrt{2}/2$, $d(T, 4) = 2/3$, and $d(T, k) = 0$ ($k \ge 5$) in $\mathbb{R}^3$. Theorem 5.2 resolves existence for every $n \ge 2$ and $k \ge 2$: although $\mathcal{P}_n^1$ has unboundedly many vertices and is not closed in Hausdorff distance, the supremum $d_n^*(k)$ coincides with $\sup_{K \in \mathcal{K}_n^1} d(K, k)$ and is always attained by a polytope $P \in \mathcal{P}_n^1$ with at most $k + 2(n - 1)$ vertices. Theorem 5.3 combines simplex geometry, Radon's theorem \cite{Radon1921}, and Rankin's obtuse spherical-code inequality \cite{Rankin1955} to determine $d_n^*(k)$ completely for all $2 \le k \le 2n$:
+\[
+d_n^*(k) = \frac{k}{2(k - 1)} \;(2 \le k \le n + 1),
+\qquad d_n^*(k) = \frac{1}{2} \quad (n + 2 \le k \le 2n),
+\]
+with uniqueness of the regular unit $n$-simplex among $(n + 1)$-vertex maximizers at $k = n + 1$, uniqueness of the regular unit cross-polytope among $2n$-vertex maximizers at $k = 2n$, and a uniform strict drop $d_n^*(k) \le 1/2 - \varepsilon_n$ for all $k \ge 2n + 1$. In $\mathbb{R}^3$, this answers Joseph O'Rourke's fixed-$k$ extremal question directly (Table 2): at $k = 3$, an equilateral triangular bipyramid achieves $d_3^*(3) = 3/4 > d(T, 3) = \sqrt{2}/2 > d(C, 3) = 2/3$; at $k = 4$, both the regular tetrahedron $T$ and the unit cube $C$ achieve the global maximum $d_3^*(4) = 2/3$ (with $T$ the unique $4$-vertex maximizer up to translation, while $C$ demonstrates non-uniqueness once extra vertices are allowed); at $k = 5$ and $k = 6$, the regular octahedron $O$ achieves $d_3^*(5) = d_3^*(6) = 1/2$ and is the unique $6$-vertex maximizer at $k = 6$; and $d_3^*(k) < 1/2$ for every $k \ge 7$. Theorem 5.4 determines the exact large-$k$ decay rate $d_n^*(k) = \Theta_n(k^{-2/(n-1)})$ for all $n \ge 2$ and $k \ge 2$, with explicit constants $1/(8k) \le d_3^*(k) \le 108/k$ in $\mathbb{R}^3$, showing that even allowing arbitrary adaptation of the polytope $P \in \mathcal{P}_n^1$ to $k$ cannot beat the spherical-area exponent of the unit ball $B^n$ by more than a dimension-dependent constant factor.
+
+\begin{table}[htbp]
+\centering
+\caption{Comparison of $d(P, k)$ across unit-circumradius bodies in $\mathbb{R}^3$. The entries $d(B^3, 5) = d(B^3, 6) = 1 - 1/\sqrt{2}$ follow from the classical Tammes value \cite{FejesTothKuperberg2023,HabichtVanDerWaerden1951} via Theorem~2.2; every other entry and all bounds on $d_3^*(k)$ are proved directly in Sections~2--5.}
+\label{tab:compare}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+$k$ & Tetrahedron $T$ & Cube $C$ & Octahedron $O$ & Ball $B^3$ & Extremal $d_3^*(k)$ \\
+\midrule
+$2$ & $\sqrt{6}/3 \approx 0.8165$ & $1$ & $1$ & $1$ & $1$ ($C$, $O$, $B^3$) \\
+$3$ & $\sqrt{2}/2 \approx 0.7071$ & $2/3 \approx 0.6667$ & $\ge 1/2$ & $1/2 = 0.5000$ & $3/4 = 0.7500$ (bipyramid) \\
+$4$ & $2/3 \approx 0.6667$ & $2/3 \approx 0.6667$ & $\ge 1/2$ & $1 - 1/\sqrt{3} \approx 0.4226$ & $2/3 \approx 0.6667$ ($T$, $C$) \\
+$5$ & $0$ & $(0.4055,\, 0.427)$ & $1/2 = 0.5000$ & $1 - 1/\sqrt{2} \approx 0.2929$ & $1/2 = 0.5000$ ($O$) \\
+$6$ & $0$ & $2/(3\sqrt{3}) \approx 0.3849$ & $1/2 = 0.5000$ & $1 - 1/\sqrt{2} \approx 0.2929$ & $1/2$ ($O$, unique $6$-vtx) \\
+$7$ & $0$ & $(0.3488,\, 0.3528]$ & $0$ & $> 0$ & $\le 1/2 - \varepsilon_3 < 1/2$ \\
+$8$ & $0$ & $1/3 \approx 0.3333$ & $0$ & $> 0$ & $[1/3,\, 1/2 - \varepsilon_3]$ \\
+$\ge 9$ & $0$ & $0$ & $0$ & $> 0$ & $\Theta(1/k) \subset [1/(8k),\, 108/k]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Affine-invariant jamming depth (Section 6).} Measuring each hole's depth as a fraction $r \in (0, 1)$ of the body's own directional width $w_K(u_i)$ yields the natural functional
+\[
+d_{\mathrm{aff}}(K, k) = \sup\bigl\{r \in (0, 1) : \exists\, u \in (S^{n-1})^k,
+C_K(u_i, r\, w_K(u_i)) \text{ pairwise disjoint}\bigr\},
+\]
+in the spirit of the affine-invariant convex-body functionals of Macbeath \cite{Macbeath1951}, Danzer and Gr\"unbaum \cite{DanzerGrunbaum1962}, and Gr\"unbaum \cite{Grunbaum1963}. Theorem 6.1 proves that $d_{\mathrm{aff}}(A(K), k) = d_{\mathrm{aff}}(K, k)$ for every invertible affine map $A$ of $\mathbb{R}^n$, that $0 \le d_{\mathrm{aff}}(K, k) \le 1/2$ for all $k \ge 2$, that $d_{\mathrm{aff}}(K, n + 1) = 1/2$ holds if and only if $K$ is an $n$-simplex, that every ellipsoid $E = A(B^n)$ satisfies $d_{\mathrm{aff}}(E, 3) = 1/4$ (and $d_{\mathrm{aff}}(B^3, 4) = (3 - \sqrt{3})/6 \approx 0.211325$), and that $d_{\mathrm{aff}}(K, 3) \ge 1/4$ for every centrally symmetric convex body $K \subset \mathbb{R}^n$, so ellipsoids achieve the sharp global minimum at $k = 3$. Theorem 6.2 collects the complete three-dimensional answer to \cite{ORourke2014}.
+
+\section{Cap-Disjointness Foundations, Vertex Thresholds, and the Euclidean Ball}
+
+Throughout, $\mathbb{R}^n$ carries the standard Euclidean inner product $\langle x, y \rangle = \sum_{r=1}^n x_r y_r$ and norm $\|x\| = \sqrt{\langle x, x \rangle}$. For a compact nonempty set $P \subset \mathbb{R}^n$, continuity of $x \mapsto \langle u, x \rangle$ implies that $h_P(u)$ is finite and attained on $P$, with $w_P(u) = h_P(u) + h_P(-u) \ge 0$, and $w_P(u) > 0$ whenever $\mathrm{int}(P) \ne \emptyset$ and $u \ne 0$. Moreover, $h_P$ is globally Lipschitz with $|h_P(u) - h_P(v)| \le M \|u - v\|$ when $P \subset B(0, M)$.
+
+\begin{theorem}[Boundary-solid cap equivalence, attainment, and two-hole formula]
+Let $n \ge 2$ and let $P \subset \mathbb{R}^n$ be a convex body. Then:
+
+\begin{enumerate}
+\item For any $u_1, u_2 \in S^{n-1}$ and $d_1, d_2 \in \mathbb{R}$, $C_P(u_1, d_1) \cap C_P(u_2, d_2) = \emptyset$ if and only if $\widehat{C}_P(u_1, d_1) \cap \widehat{C}_P(u_2, d_2) = \emptyset$.
+\item For any $k \ge 2$, $u \in (S^{n-1})^k$, and $d \in \mathbb{R}$, $u$ is admissible at depth $d$ if and only if $d > 0$, $\|u_i\| = 1$ for all $i$, and the solid caps $\widehat{C}_P(u_i, d)$ are pairwise disjoint (the inequalities $d < w_P(u_i)$ follow automatically).
+\item For every $k \ge 2$ with $d(P, k) > 0$, there exists an optimal configuration $u \in (S^{n-1})^k$ attaining $d(P, k)$, and $d(P, k) \le \mathrm{diam}(P)/2$.
+\item For $k = 2$, $d(P, 2) = \mathrm{diam}(P)/2$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Since $P$ is closed, $\partial P \subset P$ and therefore $C_P(u_i, d_i) \subset \widehat{C}_P(u_i, d_i)$, giving the reverse implication immediately. Conversely, suppose $x_0 \in \widehat{C}_P(u_1, d_1) \cap \widehat{C}_P(u_2, d_2)$. Since $n \ge 2$, the linear functional $x \mapsto (\langle u_1, x \rangle, \langle u_2, x \rangle)$ cannot have trivial kernel when we seek a nondecreasing ray: specifically, either $u_2 = -\lambda u_1$ with $\lambda > 0$, in which case choosing $v \in u_1^\perp$ with $\|v\| = 1$ (using $n \ge 2$) yields $\langle u_1, v \rangle = \langle u_2, v \rangle = 0$, or else $u_1/\|u_1\| + u_2/\|u_2\| = u_1 + u_2 \ne 0$, in which case $v = u_1 + u_2 \ne 0$ satisfies $\langle u_1, v \rangle = 1 + \langle u_1, u_2 \rangle \ge 0$ and $\langle u_2, v \rangle = 1 + \langle u_1, u_2 \rangle \ge 0$ by Cauchy--Schwarz. In either case, $v \ne 0$ and $\langle u_i, v \rangle \ge 0$ for $i = 1, 2$. Because $P$ is compact and closed, the continuous set $\{t \ge 0 : x_0 + t v \in P\}$ achieves its maximum $t_* \ge 0$. The point $y = x_0 + t_* v$ lies in $P$, and every neighborhood of $y$ contains $x_0 + (t_* + \varepsilon)v \notin P$ ($\varepsilon > 0$), so $y \in \partial P$. Since $\langle u_i, y \rangle = \langle u_i, x_0 \rangle + t_* \langle u_i, v \rangle \ge \langle u_i, x_0 \rangle > h_P(u_i) - d_i$, we have $y \in C_P(u_1, d_1) \cap C_P(u_2, d_2)$.
+
+(2) By (1), it suffices to show that if $d > 0$, $u_1, u_2 \in S^{n-1}$, and $\widehat{C}_P(u_1, d) \cap \widehat{C}_P(u_2, d) = \emptyset$, then $d < w_P(u_1)$. If $w_P(u_1) \le d$, pick $x_0 \in \mathrm{int}(P)$ and $x_2 \in P$ with $\langle u_2, x_2 \rangle = h_P(u_2)$. By openness of $\mathrm{int}(P)$, $\langle -u_1, x_0 \rangle < h_P(-u_1)$, hence $\langle u_1, x_0 \rangle > -h_P(-u_1) = h_P(u_1) - w_P(u_1) \ge h_P(u_1) - d$. For sufficiently small $\lambda \in (0, 1)$, the convex combination $z = (1 - \lambda)x_2 + \lambda x_0 \in P$ preserves $\langle u_2, z \rangle > h_P(u_2) - d$ while also satisfying $\langle u_1, z \rangle = (1 - \lambda)\langle u_1, x_2 \rangle + \lambda \langle u_1, x_0 \rangle > h_P(u_1) - d$ (since $\langle u_1, x_2 \rangle \ge -h_P(-u_1) \ge h_P(u_1) - d$ and $\langle u_1, x_0 \rangle > h_P(u_1) - d$), contradicting disjointness.
+
+(3) First let $u_1, u_2 \in S^{n-1}$ be admissible at depth $d > 0$, and choose $x_i \in P$ with $\langle u_i, x_i \rangle = h_P(u_i)$. Along the segment $z(t) = (1 - t)x_1 + t x_2 \in P$ ($t \in [0, 1]$), setting $a_1 = \langle u_1, x_1 - x_2 \rangle$ and $a_2 = \langle u_2, x_2 - x_1 \rangle$, disjointness at $t = 0$ and $t = 1$ forces $a_1 \ge d > 0$ and $a_2 \ge d > 0$. Since $\langle u_1, x_1 - z(t) \rangle = t a_1$ and $\langle u_2, x_2 - z(t) \rangle = (1 - t)a_2$ both equal $a_1 a_2 / (a_1 + a_2)$ at $t = a_2 / (a_1 + a_2) \in (0, 1)$, disjointness of $\widehat{C}_P(u_1, d)$ and $\widehat{C}_P(u_2, d)$ yields the sharp segment inequality
+\[
+d \le \frac{a_1 a_2}{a_1 + a_2} \le \frac{a_1 + a_2}{4}
+= \frac{\langle u_1 - u_2, x_1 - x_2 \rangle}{4}
+\le \frac{\|x_1 - x_2\|}{2} \le \frac{\mathrm{diam}(P)}{2},
+\]
+because $4 a_1 a_2 \le (a_1 + a_2)^2$ and $\|u_1 - u_2\| \le 2$.
+Taking the supremum gives $d(P, k) \le \mathrm{diam}(P)/2$. Now choose $d_m \uparrow d(P, k) > 0$ with admissible tuples $u^{(m)} \in (S^{n-1})^k$. By compactness of $(S^{n-1})^k$, pass to a convergent subsequence $u^{(m)} \to u \in (S^{n-1})^k$. If $z \in \widehat{C}_P(u_i, d(P, k)) \cap \widehat{C}_P(u_j, d(P, k))$ for some $i \ne j$, continuity of $h_P$ and of $\langle \cdot, z \rangle$ yields $z \in \widehat{C}_P(u_i^{(m)}, d_m) \cap \widehat{C}_P(u_j^{(m)}, d_m)$ for all sufficiently large $m$, a contradiction. By (2), $u$ is admissible at depth $d(P, k)$.
+
+(4) By compactness of $P \times P$, choose $x, y \in P$ with $\|x - y\| = \mathrm{diam}(P) > 0$, and set $u_1 = (x - y)/\|x - y\|$ and $u_2 = -u_1$. Since $\langle u_1, x \rangle \le h_P(u_1)$ and $\langle u_2, y \rangle \le h_P(u_2)$, any $z \in \widehat{C}_P(u_1, \mathrm{diam}(P)/2) \cap \widehat{C}_P(u_2, \mathrm{diam}(P)/2)$ satisfies
+\[
+0 = \langle u_1 + u_2, z \rangle > h_P(u_1) + h_P(u_2) - \mathrm{diam}(P)
+\ge \langle u_1, x - y \rangle - \mathrm{diam}(P) = 0,
+\]
+which is impossible. Hence $d(P, 2) \ge \mathrm{diam}(P)/2$, and (3) gives equality.
+\end{proof}
+
+We call $v \in P$ an \emph{extreme point} of $P$ if $v \in P$ and whenever $v = (1 - t)x + t y$ with $x, y \in P$ and $t \in (0, 1)$, necessarily $x = y = v$.
+
+\begin{theorem}[Polyhedral vertex dichotomy and Euclidean ball Tammes criterion]
+Let $n \ge 2$.
+
+\begin{enumerate}
+\item Let $V \subset \mathbb{R}^n$ be a finite set such that $P = \mathrm{conv}(V)$ has nonempty interior and every $v \in V$ is an extreme point of $P$. Then for every $k \ge 1$, $d(P, k) > 0$ if and only if $k \le |V|$; in particular, $d(P, k) = 0$ for all $k > |V|$.
+\item The unit ball $B^n = B(0, 1)$ belongs to $\mathcal{K}_n^1$, satisfies $d(B^n, k) > 0$ for every $k \ge 1$, and for all $k \ge 2$, $u \in (S^{n-1})^k$, and $d \le 1$, $u$ is admissible for $B^n$ at depth $d$ if and only if $d > 0$ and
+\[
+d \le 1 - \sqrt{\frac{1 + \langle u_i, u_j \rangle}{2}} \qquad \text{for all } i \ne j.
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For any $u \in S^{n-1}$ and $d > 0$, linearity of $\langle u, \cdot \rangle$ ensures that the maximum of $\langle u, x \rangle$ over $P = \mathrm{conv}(V)$ is attained at some $v \in V$, which therefore satisfies $\langle u, v \rangle = h_P(u) > h_P(u) - d$, so $v \in \widehat{C}_P(u, d)$. If $k > |V|$ and $u \in (S^{n-1})^k$ were admissible at $d > 0$, pigeonhole would place a single $v \in V$ inside two caps $\widehat{C}_P(u_i, d)$ and $\widehat{C}_P(u_j, d)$ ($i \ne j$), contradicting Theorem 2.1(2). Hence $d(P, k) = 0$ for $k > |V|$.
+
+Conversely, let $1 \le k \le |V|$. For each $v \in V$, the set $Q_v = \mathrm{conv}(V \setminus \{v\})$ is compact and convex, and $v \notin Q_v$ because $v$ is an extreme point of $\mathrm{conv}(V)$. By strict hyperplane separation \cite{Schneider2014}, there exists $u_v \in S^{n-1}$ such that $\langle u_v, v \rangle > \max_{w \in V \setminus \{v\}} \langle u_v, w \rangle$; set $\delta_v = \langle u_v, v \rangle - \max_{w \in V \setminus \{v\}} \langle u_v, w \rangle > 0$ (or choose any small $d > 0$ when $k = 1$). Then $h_P(u_v) = \langle u_v, v \rangle$. For any $x \in P$, write $x = \sum_{w \in V} \lambda_w w$ with $\lambda_w \ge 0$ and $\sum_{w \in V} \lambda_w = 1$. If $x \in \widehat{C}_P(u_v, d)$ with $0 < d < \delta_v / 2$, then
+\[
+\langle u_v, v \rangle - d < \langle u_v, x \rangle
+\le \lambda_v \langle u_v, v \rangle + (1 - \lambda_v)(\langle u_v, v \rangle - \delta_v)
+= \langle u_v, v \rangle - (1 - \lambda_v)\delta_v,
+\]
+forcing $1 - \lambda_v < d / \delta_v < 1/2$, hence $\lambda_v > 1/2$. Choosing $0 < d < \min_{v \in V} \delta_v / 2$, no $x \in P$ can simultaneously satisfy $\lambda_{v_1} > 1/2$ and $\lambda_{v_2} > 1/2$ for distinct $v_1 \ne v_2$ in $V$, since $\lambda_{v_1} + \lambda_{v_2} \le 1$. Selecting any $k$ distinct vertices of $V$ yields $d(P, k) \ge d > 0$.
+
+(2) Clearly $B^n \subset B(0, 1)$; if $B^n \subset B(c, r)$, testing $\pm e_1 \in B^n$ gives $2 = \|e_1 - (-e_1)\| \le 2r$, so $r \ge 1$ and $B^n \in \mathcal{K}_n^1$, with $h_{B^n}(u) = 1$ for every $u \in S^{n-1}$. Let $u, v \in S^{n-1}$ and $0 < d \le 1$, so $1 - d \in [0, 1)$. If $u + v = 0$, then $\sqrt{(1 + \langle u, v \rangle)/2} = 0$, the bound $d \le 1$ holds, and $\langle u, x \rangle > 1 - d \ge 0$ together with $\langle -u, x \rangle > 1 - d \ge 0$ is impossible. If $u + v \ne 0$, set $w = (u + v)/\|u + v\| \in B^n$, where $\|u + v\| = 2\sqrt{(1 + \langle u, v \rangle)/2}$. On the one hand, $\langle u, w \rangle = \langle v, w \rangle = \sqrt{(1 + \langle u, v \rangle)/2}$, so disjointness of $\widehat{C}_{B^n}(u, d)$ and $\widehat{C}_{B^n}(v, d)$ forces $\sqrt{(1 + \langle u, v \rangle)/2} \le 1 - d$. On the other hand, if $\sqrt{(1 + \langle u, v \rangle)/2} \le 1 - d$, any $x \in B^n$ in both open caps satisfies $2(1 - d) < \langle u + v, x \rangle \le \|u + v\| = 2\sqrt{(1 + \langle u, v \rangle)/2} \le 2(1 - d)$, a contradiction. Finally, embedding $k$ distinct unit vectors $u_m = (\cos(2\pi m / k), \sin(2\pi m / k), 0, \dots, 0) \in S^{n-1}$ (or the rational circle points $((1 - t_m^2)/(1 + t_m^2), 2 t_m/(1 + t_m^2), 0, \dots, 0)$ with distinct $t_m$) gives $\max_{i \ne j} \langle u_i, u_j \rangle < 1$ and hence $d(B^n, k) > 0$ for all $k \ge 1$.
+\end{proof}
+
+For $B^3$, setting $2\theta_k$ to be the maximum minimum geodesic separation of $k$ points on $S^2$ yields $\langle u_i, u_j \rangle \le \cos(2\theta_k)$, so $\sqrt{(1 + \cos(2\theta_k))/2} = \cos\theta_k$ and $d(B^3, k) = 1 - \cos\theta_k$; for instance, $d(B^3, 2) = 1$, $d(B^3, 3) = 1/2$, $d(B^3, 4) = 1 - 1/\sqrt{3}$, and $d(B^3, 5) = d(B^3, 6) = 1 - 1/\sqrt{2}$ \cite{FejesTothKuperberg2023,HabichtVanDerWaerden1951,Tammes1930}.
+
+\section{The \texorpdfstring{$n$}{n}-Dimensional Hypercube: Concave Duality and Four-Cycle Regimes}
+
+For $n \ge 2$, the unit-circumradius $n$-hypercube is
+\[
+C_n = \bigl\{x \in \mathbb{R}^n : |x_r| \le 1/\sqrt{n} \text{ for } 1 \le r \le n\bigr\}.
+\]
+Its $2^n$ vertices are the unit \emph{corner normals} $e_\varepsilon = \varepsilon / \sqrt{n}$ with $\varepsilon \in \{-1, 1\}^n$. Since $\|x\| \le 1$ on $C_n$ and the antipodal corners $\pm e_{\mathbf{1}}$ have distance $2$, $C_n \in \mathcal{P}_n^1$, and for every $u \in \mathbb{R}^n$ its support height is the scaled $\ell_1$ norm
+\[
+h_{C_n}(u) = \frac{1}{\sqrt{n}} \sum_{r=1}^n |u_r| = \frac{\|u\|_1}{\sqrt{n}}.
+\]
+Define the pairwise cube separation functional $\Phi_n : \mathbb{R}^n \times \mathbb{R}^n \to \mathbb{R}$ by
+\[
+\Phi_n(u, v) = \sup_{t \in [0, 1]} 2 \sum_{r : u_r v_r < 0} \min(t |u_r|, (1 - t)|v_r|).
+\]
+
+\begin{theorem}[Exact concave one-dimensional duality for the $n$-hypercube]
+Let $n \ge 2$. Then $C_n \in \mathcal{P}_n^1$, $h_{C_n}(u) = \|u\|_1 / \sqrt{n}$ for every $u \in \mathbb{R}^n$, and:
+
+\begin{enumerate}
+\item For any $u, v \in S^{n-1}$ and $d > 0$, $C_{C_n}(u, d) \cap C_{C_n}(v, d) = \emptyset$ if and only if $\sqrt{n}\, d \le \Phi_n(u, v)$.
+\item For any $k \ge 2$, $u \in (S^{n-1})^k$, and $d \in \mathbb{R}$, $u$ is admissible for $C_n$ at depth $d$ if and only if $d > 0$ and $\sqrt{n}\, d \le \Phi_n(u_i, u_j)$ for all $i \ne j$.
+\item For all $u, v \in \mathbb{R}^n$, letting $R_-(u, v) = \{r : u_r v_r < 0\}$, if $R_-(u, v) = \emptyset$ then $\Phi_n(u, v) = 0$, whereas if $R_-(u, v) \ne \emptyset$ then
+\[
+\Phi_n(u, v) = \max_{r_0 \in R_-(u, v)} 2 \sum_{r \in R_-(u, v)}
+\min\Bigl(\frac{|v_{r_0}|\,|u_r|}{|u_{r_0}| + |v_{r_0}|},\;
+\frac{|u_{r_0}|\,|v_r|}{|u_{r_0}| + |v_{r_0}|}\Bigr).
+\]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Set $g(t) = \sum_{r \in R_-(u, v)} \min(t |u_r|, (1 - t)|v_r|)$ for $t \in [0, 1]$, so $\Phi_n(u, v) = 2 \sup_{t \in [0, 1]} g(t)$. For every $x \in C_n$, writing $y = \sqrt{n}\, x \in [-1, 1]^n$, observe the exact coordinate identity: for any $t \in [0, 1]$ and each coordinate $r$,
+\[
+|t u_r + (1 - t)v_r| = t |u_r| + (1 - t)|v_r|
+{} - 2\,\mathbf{1}_{u_r v_r < 0}\,\min(t |u_r|, (1 - t)|v_r|),
+\]
+since when $u_r v_r \ge 0$ the two summands have the same sign, while when $u_r v_r < 0$ one has $|a - b| = a + b - 2\min(a, b)$ for $a, b \ge 0$. Summing over $r$ evaluates the minimum over $y \in [-1, 1]^n$ of the convex combination $L_t(y) = t(\|u\|_1 - \langle u, y \rangle) + (1 - t)(\|v\|_1 - \langle v, y \rangle)$ in closed form:
+\[
+\min_{y \in [-1, 1]^n} L_t(y)
+= t\|u\|_1 + (1 - t)\|v\|_1 - \|t u + (1 - t)v\|_1 = 2 g(t).
+\]
+Now suppose $\sqrt{n}\, d \le \Phi_n(u, v)$. By continuity of $g$ on $[0, 1]$, choose $t_* \in [0, 1]$ with $\sqrt{n}\, d \le 2 g(t_*)$. If $x \in \widehat{C}_{C_n}(u, d) \cap \widehat{C}_{C_n}(v, d)$, then $y = \sqrt{n}\, x \in [-1, 1]^n$ satisfies both $\|u\|_1 - \langle u, y \rangle < \sqrt{n}\, d$ and $\|v\|_1 - \langle v, y \rangle < \sqrt{n}\, d$; taking their convex combination with weights $(t_*, 1 - t_*)$ gives $2 g(t_*) < \sqrt{n}\, d$, contradicting $\sqrt{n}\, d \le 2 g(t_*)$.
+
+Conversely, suppose $\Phi_n(u, v) < \sqrt{n}\, d$. Since $g$ is concave and continuous on $[0, 1]$ with $g(0) = g(1) = 0$, it attains its maximum at some $t_* \in [0, 1]$ with $2 g(t_*) < \sqrt{n}\, d$. Define the one-sided supergradient sums around $t_*$: at every $t \in [0, 1]$, the map $t \mapsto \min(t |u_r|, (1 - t)|v_r|)$ has breakpoint $\tau_r = |v_r|/(|u_r| + |v_r|) \in (0, 1)$, positive right slope $|u_r|$ for $t < \tau_r$, and negative left slope $-|v_r|$ for $t > \tau_r$. By optimality of $t_*$, letting $R_< = \{r \in R_- : \tau_r > t_*\}$, $R_> = \{r \in R_- : \tau_r < t_*\}$, and $R_= = \{r \in R_- : \tau_r = t_*\}$, we have
+\[
+\sum_{r \in R_<} |u_r| - \sum_{r \in R_> \cup R_=} |v_r| \le 0 \le
+\sum_{r \in R_< \cup R_=} |u_r| - \sum_{r \in R_>} |v_r|
+\]
+(when $t_* \in (0, 1)$; if $R_- = \emptyset$, simply take $y_r = \mathrm{sgn}(u_r + v_r) \in \{\pm 1\}$, giving $\|u\|_1 - \langle u, y \rangle = \|v\|_1 - \langle v, y \rangle = 0 < \sqrt{n}\, d$). Thus there exists $\theta \in [0, 1]$ such that the interpolated coordinate vector $y \in [-1, 1]^n$, defined by matching the common sign of $u_r, v_r$ when $r \notin R_-$, matching $\mathrm{sgn}(v_r)$ when $r \in R_<$, matching $\mathrm{sgn}(u_r)$ when $r \in R_>$, and setting $y_r = (1 - 2\theta)\,\mathrm{sgn}(u_r) \in [-1, 1]$ when $r \in R_=$, satisfies the exact balance $\|u\|_1 - \langle u, y \rangle = \|v\|_1 - \langle v, y \rangle = 2 g(t_*) < \sqrt{n}\, d$. Setting $x = y / \sqrt{n} \in C_n$ gives $x \in \widehat{C}_{C_n}(u, d) \cap \widehat{C}_{C_n}(v, d)$, hence $C_{C_n}(u, d) \cap C_{C_n}(v, d) \ne \emptyset$ by Theorem 2.1(1). (Equivalently, the compact convex image $K = \{(\|u\|_1 - \langle u, y \rangle, \|v\|_1 - \langle v, y \rangle) : y \in [-1, 1]^n\} \subset \mathbb{R}^2$ is disjoint from $[0, \sqrt{n}\, d)^2$ only when separated by a nonzero nonnegative functional $(t, 1 - t)$.)
+
+Part (2) is immediate from (1) and Theorem 2.1(2). For part (3), $g$ is piecewise linear on the subintervals partitioned by $\{0, 1\} \cup \{\tau_r : r \in R_-(u, v)\}$, so its maximum occurs at an endpoint (where $g(0) = g(1) = 0$) or at some $\tau_{r_0}$, where $\tau_{r_0} |u_r| = |v_{r_0}|\,|u_r|/(|u_{r_0}| + |v_{r_0}|)$ and $(1 - \tau_{r_0})|v_r| = |u_{r_0}|\,|v_r|/(|u_{r_0}| + |v_{r_0}|)$.
+\end{proof}
+
+To analyze general configurations $u \in (S^{n-1})^k$ on $C_n$ at normalized depth $m = \sqrt{n}\, d > 0$, assign to each $u \in \mathbb{R}^n$ its \emph{sign pattern} $\sigma(u) \in \{0, 1\}^n$ defined by $\sigma(u)_r = 1$ if $u_r \ge 0$ and $\sigma(u)_r = 0$ if $u_r < 0$. Three elementary consequences of Theorem 3.1 drive the entire hypercube theory:
+
+\begin{itemize}
+\item \textbf{Sign-orthant injectivity.} If $\Phi_n(u_i, u_j) \ge m > 0$ for all $i \ne j$, then $\sigma(u_1), \dots, \sigma(u_k)$ are pairwise distinct. Indeed, $\sigma(u_i) = \sigma(u_j)$ implies $u_{i, r} u_{j, r} \ge 0$ for every $r$, whence $\Phi_n(u_i, u_j) = 0 < m$.
+\item \textbf{Single-flip harmonic mean.} If $u, v$ oppose in only a single coordinate $r_0$ (i.e., $u_r v_r \ge 0$ for all $r \ne r_0$ and $u_{r_0} v_{r_0} < 0$), then by Theorem 3.1(3)
+\[
+\Phi_n(u, v) = H(|u_{r_0}|, |v_{r_0}|)
+= \frac{2 |u_{r_0}|\,|v_{r_0}|}{|u_{r_0}| + |v_{r_0}|}
+\le \sqrt{2}\, \sqrt{\frac{u_{r_0}^2 + v_{r_0}^2}{2}},
+\]
+and in particular $u_{r_0}^2 + v_{r_0}^2 \ge 2 m^2$ (since $H(a, b) \le \min(2a, 2b)$ and $m \le 2ab/(a + b) \le \sqrt{(a^2 + b^2)/2}$ gives $a^2 + b^2 \ge 2 m^2$), with equality if and only if $|u_{r_0}| = |v_{r_0}| = m$.
+\item \textbf{Two-flip half-sum and four-cycle fiber bound.} If $u, v$ oppose only inside a pair of distinct coordinates $\{r_1, r_2\}$, then for every $t \in [0, 1]$,
+\[
+2\bigl(\min(t|u_{r_1}|, (1 - t)|v_{r_1}|) + \min(t|u_{r_2}|, (1 - t)|v_{r_2}|)\bigr)
+\le 2\bigl(t |u_{r_1}| + (1 - t)|v_{r_2}|\bigr) \le 2 \max(|u_{r_1}|, |v_{r_2}|),
+\]
+and more sharply, since $2\min(t |u_{r_s}|, (1 - t)|v_{r_s}|) \le H(|u_{r_s}|, |v_{r_s}|) = h_s$ with $2 h_s^2 \le u_{r_s}^2 + v_{r_s}^2$, we obtain $m^2 \le (h_1 + h_2)^2 \le 2 h_1^2 + 2 h_2^2 \le u_{r_1}^2 + u_{r_2}^2 + v_{r_1}^2 + v_{r_2}^2$, with equality if and only if $|u_{r_1}| = |v_{r_1}| = |u_{r_2}| = |v_{r_2}| = m/2$. Setting $q_Z(0) = q_Z(1) = 0$, $q_Z(2) = 1$, $q_Z(3) = 4$, and $q_Z(4) = 8$, every fiber $F = \{i : \sigma(u_i)_r = b_r \text{ for all } r \notin \{r_1, r_2\}\}$ has cardinality $q = |F| \le 4$ and satisfies $\sum_{i \in F} (u_{i, r_1}^2 + u_{i, r_2}^2) \ge q_Z(q)\, m^2$:
+  - if $q = 2$, the two-flip bound gives $m^2$, strengthened to $2 m^2$ when the two sign vectors agree on $r_1$ or $r_2$;
+  - if $q = 3$, the fiber contains an adjacent pair $(i_0, i_1)$ differing only in $r_1$ and an adjacent pair $(i_0, i_2)$ differing only in $r_2$, giving $(u_{i_0, r_1}^2 + u_{i_1, r_1}^2) + (u_{i_0, r_2}^2 + u_{i_2, r_2}^2) \ge 4 m^2$;
+  - if $q = 4$, the fiber contains all four edges of the $4$-cycle in $\{r_1, r_2\}$, two disjoint edges along $r_1$ and two disjoint edges along $r_2$, yielding $\sum_{i \in F} (u_{i, r_1}^2 + u_{i, r_2}^2) \ge 8 m^2$.
+\end{itemize}
+
+\begin{theorem}[Four-cycle upper bounds and exact all-dimensional regimes on $C_n$]
+Let $n \ge 2$.
+
+\begin{enumerate}
+\item Four-cycle upper bounds: for every integer $k$,
+\[
+d(C_n, k) \le \frac{1}{n}\sqrt{\frac{2k}{k - 2^{n-2}}} \quad (k > 2^{n-2}),
+\]
+\[
+d(C_n, k) \le \frac{1}{n}\sqrt{\frac{2k}{3k - 5 \cdot 2^{n-2}}} \;(3k > 5 \cdot 2^{n-2}),
+\]
+\[
+d(C_n, k) \le \frac{1}{n}\sqrt{\frac{k}{2(k - 2^{n-1})}} \quad (k > 2^{n-1}).
+\]
+\item Exact two-hole regime: $d(C_n, 2) = 1$, uniquely attained by $(u_1, -u_1)$ where $u_1$ is a corner normal.
+\item Exact parity half-cube regime: $d(C_n, 2^{n-1}) = 2/n$, uniquely attained (up to index permutation) by the $2^{n-1}$ corner normals $e_\varepsilon$ of fixed sign parity $\prod_{r=1}^n \varepsilon_r = p$ with $p \in \{-1, 1\}$; moreover, $d(C_n, 2^{n-1} + 1) < 2/n$.
+\item Exact full-vertex regime and vanishing threshold: $d(C_n, 2^n) = 1/n$, uniquely attained by permutations of all $2^n$ corner normals; $d(C_n, k) > 0 \iff k \le 2^n$ for all $k \ge 1$; and $d(C_n, k) = 0$ for all $k > 2^n$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Let $u \in (S^{n-1})^k$ be admissible at depth $d > 0$, set $m = \sqrt{n}\, d$, and fix any ordered pair of distinct coordinates $(r_1, r_2)$. Partition $\{1, \dots, k\}$ into the $2^{n-2}$ fibers $F_b$ indexed by sign assignments $b$ on $\{1, \dots, n\} \setminus \{r_1, r_2\}$, and let $(\alpha, \beta) \in \{(1, 1), (3, 5), (4, 8)\}$. A direct check on $q \in \{0, 1, 2, 3, 4\}$ verifies $\alpha q - \beta \le q_Z(q) \in \{0, 0, 1, 4, 8\}$ in all three cases: $(-1, 0, 1, 2, 3)$ for $(1, 1)$, $(-5, -2, 1, 4, 7)$ for $(3, 5)$, and $(-8, -4, 0, 4, 8)$ for $(4, 8)$. Summing over all $2^{n-2}$ fibers gives
+\[
+(\alpha k - \beta \cdot 2^{n-2}) m^2 \le \sum_{b} q_Z(|F_b|) m^2
+\le \sum_{i=1}^k (u_{i, r_1}^2 + u_{i, r_2}^2).
+\]
+Summing this inequality over all $n(n - 1)$ ordered pairs $r_1 \ne r_2$ makes each $u_{i, r}^2$ appear $2(n - 1)$ times, so the right-hand side equals $2(n - 1) \sum_{i=1}^k \|u_i\|^2 = 2(n - 1)k$, while the left-hand side equals $n(n - 1)(\alpha k - \beta \cdot 2^{n-2}) n d^2$. Canceling $n - 1 > 0$ yields $n^2 d^2 \le 2k / (\alpha k - \beta \cdot 2^{n-2})$, producing all three bounds.
+
+(2) Since $\mathrm{diam}(C_n) = 2$, Theorem 2.1(4) gives $d(C_n, 2) = 1$. For optimality, $\|u_1\| = \|u_2\| = 1$ and $\Phi_n(u_1, u_2) \ge \sqrt{n}$ imply that at an optimal $t \in [0, 1]$,
+\[
+\sqrt{n} \le 2 \sum_{r \in R_-} \min(t |u_{1, r}|, (1 - t)|u_{2, r}|)
+\le t \|u_1\|_1 + (1 - t)\|u_2\|_1 \le \sqrt{n}
+\]
+using $2\min(a, b) \le a + b$ and Cauchy--Schwarz $\|w\|_1 \le \sqrt{n}\|w\| = \sqrt{n}$. Equality throughout forces $t \in (0, 1)$, $R_- = \{1, \dots, n\}$, $|u_{1, r}| = |u_{2, r}| = 1/\sqrt{n}$ for every $r$, and $u_{1, r} u_{2, r} < 0$, so $u_1$ is a corner normal and $u_2 = -u_1$.
+
+(3) Note first that for any two corner normals $e_\varepsilon, e_{\varepsilon'}$ differing in $H$ coordinates, $g(t) = \min(t, 1 - t) H / \sqrt{n}$ is maximized at $t = 1/2$, giving $\Phi_n(e_\varepsilon, e_{\varepsilon'}) = H / \sqrt{n}$. Within either parity half-cube $\prod_r \varepsilon_r = p \in \{\pm 1\}$, any two distinct sign vectors differ in an even number $H \ge 2$ of coordinates, so $\Phi_n(e_\varepsilon, e_{\varepsilon'}) \ge 2/\sqrt{n}$ and $d \ge 2/n$. Combined with the first bound in (1) at $k = 2^{n-1}$, which gives $d(C_n, 2^{n-1}) \le \sqrt{2 \cdot 2^{n-1} / 2^{n-2}} / n = 2/n$, we obtain $d(C_n, 2^{n-1}) = 2/n$. For uniqueness at $m = 2/\sqrt{n}$, equality in $(\alpha, \beta) = (1, 1)$ forces every two-coordinate fiber $F_b$ to have $|F_b| = 2$ with non-adjacent antipodal pairs in $\{r_1, r_2\}$ (since $|F_b| \in \{0, 3, 4\}$ or an adjacent pair with $|F_b| = 2$ gives a strict surplus over $|F_b| - 1$). Thus the sign set $S = \{\sigma(u_i)\}$ contains no Hamming-$1$ pair, so $S$ is one of the two parity half-cubes, and equality in $\sum_{i \in F_b} (u_{i, r_1}^2 + u_{i, r_2}^2) = m^2 = 4/n$ across all pairs $(r_1, r_2)$ forces $|u_{i, r}| = 1/\sqrt{n}$ for every $i$ and $r$. At $k = 2^{n-1} + 1$, the second bound in (1) applies (since $3(2^{n-1} + 1) = 6 \cdot 2^{n-2} + 3 > 5 \cdot 2^{n-2}$) and yields
+\[
+d(C_n, 2^{n-1} + 1) \le \frac{1}{n}\sqrt{\frac{2(2^{n-1} + 1)}{2^{n-2} + 3}} < \frac{2}{n}
+\]
+because $2(2^{n-1} + 1) = 4 \cdot 2^{n-2} + 2 < 4(2^{n-2} + 3) = 4 \cdot 2^{n-2} + 12$.
+
+(4) Taking all $2^n$ corner normals gives $H \ge 1$ and $\Phi_n \ge 1/\sqrt{n}$, hence $d(C_n, 2^n) \ge 1/n$, while the third bound in (1) at $k = 2^n$ gives $d(C_n, 2^n) \le \sqrt{2^n / (2 \cdot 2^{n-1})} / n = 1/n$. For uniqueness at $m = 1/\sqrt{n}$, sign-orthant injectivity bijects $\{1, \dots, 2^n\}$ with $\{0, 1\}^n$, and summing the harmonic-mean inequality $u_{b, r}^2 + u_{b \oplus e_r, r}^2 \ge 2 m^2 = 2/n$ over all $2^{n-1}$ edges in each coordinate direction $r$ gives $\sum_b u_{b, r}^2 \ge 2^n / n$, while summing over $r$ equals $2^n$; therefore every edge achieves equality $|u_{b, r}| = m = 1/\sqrt{n}$, so every $u_i$ is a corner normal. Finally, the $2^n$ corners are the extreme points of $C_n$, so Theorem 2.2(1) gives the vanishing dichotomy for $k > 2^n$.
+\end{proof}
+
+\section{Complete Hole-Depth Spectrum and Symmetry Breaking on the Three-Cube}
+
+Specializing to $n = 3$ sets $C = C_3 = [-1/\sqrt{3}, 1/\sqrt{3}]^3$, where Theorem 3.1 reads $\sqrt{3}\, d \le \Phi_3(u_i, u_j)$ and Theorem 3.2 immediately gives $d(C, 2) = 1$, $d(C, 4) = 2/3$, $d(C, 8) = 1/3$, and $d(C, k) = 0$ for all $k \ge 9$, together with their uniqueness characterizations. We now resolve the remaining hole counts $k = 3, 5, 6, 7$ completely.
+
+\subsection{The parity plateau \texorpdfstring{$d(C, 3) = d(C, 4) = 2/3$}{d(C, 3) = d(C, 4) = 2/3}}
+
+\begin{theorem}[Three-hole and four-hole parity plateau and rigidity on $C$]
+On the unit cube $C$, $d(C, 3) = d(C, 4) = 2/3$. A $3$-tuple $u \in (S^2)^3$ (respectively, a $4$-tuple $u \in (S^2)^4$) is optimal for $C$ if and only if its entries are pairwise distinct parity corner normals $(\varepsilon_1, \varepsilon_2, \varepsilon_3)/\sqrt{3}$ with common sign product $\varepsilon_1 \varepsilon_2 \varepsilon_3 = p$ for a single $p \in \{-1, 1\}$.
+\end{theorem}
+
+\begin{proof}
+The $k = 4$ value and uniqueness follow from Theorem 3.2(3) at $n = 3$, and restricting any parity $4$-tuple to three entries gives $d(C, 3) \ge d(C, 4) = 2/3$. Conversely, let $u = (u_0, u_1, u_2) \in (S^2)^3$ be admissible at depth $d \ge 2/3$, so $m = \sqrt{3}\, d \ge 2/\sqrt{3}$ and $m^2 \ge 4/3$. (The first bound of Theorem 3.2(1) already yields $d(C, 3) \le \sqrt{6/(3 - 2)}/3 = \sqrt{6}/3$, which is not sharp; the exact constant $2/3$ requires coupling the three mixing parameters $t_{01}, t_{12}, t_{20}$.)
+
+For each distinct pair $i \ne j$, define the opposing coordinate set $D_{ij} = \{r \in \{0, 1, 2\} : u_{i, r} u_{j, r} < 0\}$. First, $|D_{ij}| \ge 2$: if $|D_{ij}| = 0$ then $\Phi_3(u_i, u_j) = 0$, while if $D_{ij} = \{r_0\}$ then $u_{i, r_0}^2 + u_{j, r_0}^2 \ge 2 m^2 \ge 8/3 > 2 = \|u_i\|^2 + \|u_j\|^2$, impossible. On the other hand, for each coordinate $r$, the three real numbers $u_{0, r}, u_{1, r}, u_{2, r}$ cannot have all three pairwise products negative (as $(u_{0, r} u_{1, r})(u_{1, r} u_{2, r})(u_{2, r} u_{0, r}) = (u_{0, r} u_{1, r} u_{2, r})^2 \ge 0$), so $r$ belongs to at most two of $D_{01}, D_{12}, D_{20}$. Hence $6 \le |D_{01}| + |D_{12}| + |D_{20}| \le 6$, forcing $|D_{01}| = |D_{12}| = |D_{20}| = 2$ and each coordinate to appear in exactly two of the three sets. Relabeling coordinates gives $D_{12} = \{1, 2\}$, $D_{20} = \{0, 2\}$, and $D_{01} = \{0, 1\}$.
+
+For any $a_1, b_1, a_2, b_2 \ge 0$ and $t \in (0, 1)$, set $L(a_1, b_1, a_2, b_2; t) = 2(\min(t a_1, (1 - t)b_1) + \min(t a_2, (1 - t)b_2))$, define the positive denominators $D_1 = 2 t^2 + (1 - t)^2$ and $D_2 = t^2 + 2(1 - t)^2$, and choose $\theta_1 = (1 - t)^2 / D_1 \in (0, 1)$ and $\theta_2 = 2(1 - t)^2 / D_2 \in (0, 1)$. Bounding $\min(p, q) \le \theta p + (1 - \theta)q$ and applying weighted Cauchy--Schwarz yields
+\[
+\frac{3}{4} L(a_1, b_1, a_2, b_2; t)^2 \le 2 a_1^2 + a_2^2 + b_1^2 + 2 b_2^2,
+\]
+with equality if and only if $t = 1/2$ and $a_1 = a_2 = b_1 = b_2$. Indeed, clearing the positive denominator $D_1 D_2$ shows that the difference is a nonnegative sum of squares
+\[
+(2 a_1^2 + a_2^2 + b_1^2 + 2 b_2^2)
+{} - 3\bigl(\theta_1 t a_1 + (1 - \theta_1)(1 - t)b_1
++ \theta_2 t a_2 + (1 - \theta_2)(1 - t)b_2\bigr)^2 \ge 0,
+\]
+because the sum of weighted inverse coefficients is
+\[
+3\Bigl(\frac{(\theta_1 t)^2}{2} + ((1 - \theta_1)(1 - t))^2
++ (\theta_2 t)^2 + \frac{((1 - \theta_2)(1 - t))^2}{2}\Bigr)
+= \frac{3 t^2 (1 - t)^2}{D_1} + \frac{3 t^2 (1 - t)^2}{D_2} \le 1,
+\]
+as $D_1 D_2 - 3 t^2(1 - t)^2(D_1 + D_2) = (2t - 1)^2 (t^2 - t + 1)^2 \ge 0$, vanishing uniquely at $t = 1/2$. Applying this inequality to each of the three pairs $(u_0, u_1)$, $(u_1, u_2)$, $(u_2, u_0)$ with the cyclic orientation of their two opposing coordinates gives
+\[
+\frac{9}{4} m^2 \le 3\bigl(\|u_0\|^2 + \|u_1\|^2 + \|u_2\|^2\bigr) = 9,
+\]
+whence $m^2 \le 4/3$, i.e., $d \le 2/3$. Thus $d(C, 3) = 2/3$. When $d = 2/3$, equality holds in all three pairs, forcing $t_{01} = t_{12} = t_{20} = 1/2$ and $|u_{i, 0}| = |u_{i, 1}| = |u_{i, 2}| = 1/\sqrt{3}$ for every $i \in \{0, 1, 2\}$. Each $u_i$ is therefore a corner normal $e_{\varepsilon^{(i)}}$ whose pairwise Hamming distances are $|D_{ij}| = 2$, so all three have identical sign product $\varepsilon^{(i)}_0 \varepsilon^{(i)}_1 \varepsilon^{(i)}_2 = p \in \{-1, 1\}$.
+\end{proof}
+
+\subsection{Chiral symmetry breaking at \texorpdfstring{$k = 5$}{k = 5}}
+
+The hyperoctahedral group $B_3 \cong O_h$ of order $48$ acts isometrically on $C$ by $(g_{s, \tau} u)_r = s_r u_{\tau(r)}$ for $s \in \{-1, 1\}^3$ and $\tau \in S_3$, preserving $\Phi_3$ and admissible depths. A configuration $u \in (S^2)^5$ is a \emph{$\mathbb{Z}_2$-symmetric $P_5$ configuration} if there exist $s \in \{-1, 1\}^3$, $\tau \in S_3$, and a permutation $\pi \in S_5$ such that the transformed vectors $w_i = g_{s, \tau}(u_{\pi(i)})$ take the form
+\[
+w_0 = (-x_1, y_1, z_1), \quad w_1 = (-x_2, y_2, -z_2), \quad w_2 = (-a_3, -a_3, -c_3),
+\]
+\[
+w_3 = (y_2, -x_2, -z_2), \quad w_4 = (y_1, -x_1, z_1),
+\]
+with $x_1, y_1, z_1, x_2, y_2, z_2, a_3, c_3 \ge 0$, invariant under the coordinate transposition $(x, y, z) \mapsto (y, x, z)$ exchanging $w_0 \leftrightarrow w_4$ and $w_1 \leftrightarrow w_3$ while fixing $w_2$. Their orthant signs $(-,+,+)$, $(-,+,-)$, $(-,-,-)$, $(+,-,-)$, $(+,-,+)$ trace the induced five-vertex path $P_5$ of $Q_3$ by flipping coordinates $2, 1, 0, 2$ in succession and avoid all $4$-cycles; up to $B_3$, this is the unique nontrivial cube-symmetry class on $P_5$.
+
+\begin{theorem}[Chiral symmetry breaking and two-sided bounds at $k = 5$ on $C$]
+On the unit cube $C$:
+\[
+\frac{3507}{5000\sqrt{3}} < \frac{439}{625\sqrt{3}} < d(C, 5) < \frac{427}{1000},
+\]
+and every $\mathbb{Z}_2$-symmetric $P_5$ configuration $u \in (S^2)^5$ admissible at depth $d$ satisfies $d < 3507/(5000\sqrt{3})$. In particular, no $\mathbb{Z}_2$-symmetric $P_5$ configuration is optimal for $C$.
+\end{theorem}
+
+\begin{proof}
+\textbf{Step 1 (Explicit chiral lower bound).} Define five integer vectors in $\mathbb{Z}^3$:
+\[
+v_0 = (-37677, 43400, 81835), \qquad v_1 = (-28620, 73452, -61529),
+\]
+\[
+v_2 = (-70524, -67304, -22284), \qquad v_3 = (69965, -38533, -60167),
+\]
+\[
+v_4 = (42938, -32210, 84373),
+\]
+and set $u_i = v_i / \|v_i\| \in S^2$. Notice that their sign patterns form a $P_5$ path $(-,+,+) - (-,+,-) - (-,-,-) - (+,-,-) - (+,-,+)$ with intentionally asymmetric coordinates ($|v_{0, 0}| \ne |v_{4, 1}|$, $|v_{2, 0}| \ne |v_{2, 1}|$). Choosing rational upper bounds $M_i \in \mathbb{Q}_{>0}$ with $\|v_i\|^2 \le M_i^2$ (hence $|u_{i, r}| \ge |v_{i, r}|/M_i$) and explicit rational test weights $t_{ij} \in [0, 1]$ for all $\binom{5}{2} = 10$ pairs $i < j$, exact rational arithmetic certifies
+\[
+\Phi_3(u_i, u_j) \ge 2 \sum_{r : v_{i, r} v_{j, r} < 0}
+\min\Bigl(t_{ij}\frac{|v_{i, r}|}{M_i},\; (1 - t_{ij})\frac{|v_{j, r}|}{M_j}\Bigr)
+> \frac{439}{625} = 0.7024
+\]
+(the true minimum across the ten pairs is approximately $0.70243259$). Picking a slight rational strengthening (or using strict inequality directly with Theorem 3.1(2)) gives $d(C, 5) > 439/(625\sqrt{3}) \approx 0.40553083$.
+
+\textbf{Step 2 (Exclusion of all $\mathbb{Z}_2$-symmetric $P_5$ configurations).} Suppose for contradiction that a $\mathbb{Z}_2$-symmetric $P_5$ configuration satisfies $d \ge 3507/(5000\sqrt{3})$, so $m = 3507/5000 = 0.7014 \le \Phi_3(w_i, w_j)$ for all $i \ne j$ in the canonical representation above. The active pairwise constraints are:
+\begin{itemize}
+\item $(w_0, w_4)$ opposes solely in $\{0, 1\}$ with magnitudes $(x_1, y_1)$ and $(y_1, x_1)$: for every $t \in [0, 1]$, $\min(t x_1, (1 - t)y_1) + \min(t y_1, (1 - t)x_1)$ is bounded above by $(1 - t)y_1 + t y_1 = y_1$ and by $t x_1 + (1 - t)x_1 = x_1$, forcing $x_1 \ge m/2 = 3507/10000$ and $y_1 \ge 3507/10000$;
+\item $(w_1, w_3)$ opposes solely in $\{0, 1\}$ with $|w_{1, 0}| = |w_{3, 1}| = x_2$, forcing $x_2 \ge m/2 = 3507/10000$;
+\item $(w_0, w_1)$ opposes solely in coordinate $2$, giving $m \le H(z_1, z_2) = 2 z_1 z_2 / (z_1 + z_2)$, hence $2 z_1 > m$ and $m z_1 \le z_2 (2 z_1 - m)$;
+\item $(w_1, w_2)$ opposes solely in coordinate $1$, giving $m \le H(y_2, a_3)$, hence $2 y_2 > m$ and $m y_2 \le a_3 (2 y_2 - m)$;
+\item unit normalization gives $z_1^2 \le 1 - (m/2)^2 - y_1^2$, $y_2^2 \le 1 - (m/2)^2 - z_2^2$, and $2 a_3^2 + c_3^2 = 1$;
+\item $(w_0, w_2)$ opposes solely in $\{1, 2\}$ with magnitudes $(y_1, z_1)$ and $(a_3, c_3)$, requiring $m \le 2(\min(t y_1, (1 - t)a_3) + \min(t z_1, (1 - t)c_3))$ for some $t \in [0, 1]$.
+\end{itemize}
+
+This produces a monotone one-dimensional chain in $y_1 \ge 0.3507$: a larger $y_1$ forces a smaller $z_1 \le \sqrt{1 - 0.3507^2 - y_1^2}$, which via $z_2 \ge m z_1/(2 z_1 - m)$ forces a larger $z_2$, hence a smaller $y_2 \le \sqrt{1 - 0.3507^2 - z_2^2}$, hence a larger $a_3 \ge m y_2/(2 y_2 - m)$, hence a smaller $c_3 = \sqrt{1 - 2 a_3^2}$ (in fact forcing $2 a_3^2 > 1$ as soon as $y_1$ is moderately large). Conversely, keeping $2 a_3^2 \le 1$ pins $y_1$ close to $0.3507$ and caps $c_3$ tightly enough that the two-coordinate piecewise-linear maximum between $(y_1, z_1)$ and $(a_3, c_3)$ (bounded above by evaluating at both breakpoints $t_1 = a_3/(y_1 + a_3)$ and $t_2 = c_3/(z_1 + c_3)$) stays strictly below $m = 0.7014$ across the entire interval of feasible $y_1$, established by a finite rational interval partition in $y_1$. Hence $d < 3507/(5000\sqrt{3})$.
+
+\textbf{Step 3 (Global upper bound $d(C, 5) < 427/1000$).} It suffices to prove $d(C, 5) \le 0.4269$. Suppose $u \in (S^2)^5$ is admissible at $d > 0.4269$; then $m = 0.7394 < \sqrt{3} \cdot 0.4269 < \sqrt{3}\, d \le \Phi_3(u_i, u_j)$. Note that $m^2 = 0.54671236 > 1/2$. Let $S = \{\sigma(u_i) : i = 0, \dots, 4\} \subset \{0, 1\}^3$, so $|S| = 5$ by sign-orthant injectivity. First, $S$ contains no $4$-cycle (no full two-coordinate fiber $F$ of size $4$): otherwise the four-cycle fiber inequality gives $4 = \sum_{i \in F} \|u_i\|^2 \ge \sum_{i \in F} (u_{i, r_1}^2 + u_{i, r_2}^2) \ge 8 m^2 > 4$, a contradiction. Second, no vertex $\sigma(u_i) \in S$ has degree $3$ in the induced subgraph $Q_3[S]$: if $\sigma(u_i) \oplus e_r \in S$ for every $r \in \{0, 1, 2\}$, then $|S| = 5$ adds a fifth vertex adjacent to two of those three neighbors (since the three non-neighbors of $\sigma(u_i)$ at Hamming distance $2$ each share two neighbors with $\sigma(u_i)$, creating a $4$-cycle, whereas the antipode $\sigma(u_i) \oplus \mathbf{1}$ is non-adjacent to all four; in the antipode case, summing $u_{i, r}^2 + u_{j_r, r}^2 \ge 2 m^2$ over the three incident edges gives $1 + \sum_{r=0}^2 u_{j_r, r}^2 \ge 6 m^2 = 3.28027416$, while each neighbor $j_r$ also opposes the antipode in two coordinates, forcing the total norm sum past $5$). With maximum degree at most $2$ and $|S| = 5$, any connected $5$-vertex induced subgraph of $Q_3$ without $4$-cycles has at least $4$ edges (indeed, since $Q_3$ has independence number $4$ and every $5$-subset of $\{0, 1\}^3$ has at least $4$ edges, in fact $Q_3[S] \cong P_5$ once $4$-cycles and degree-$3$ stars-plus-antipode are ruled out). Summing $u_{i, r}^2 + u_{j, r}^2 \ge 2 m^2$ over the $4$ edges of $P_5$ gives $8 m^2 = 4.37369888$, and bounding the remaining coordinates of the two degree-$1$ leaves via their two-coordinate separation $u_{i, r_1}^2 + u_{j, r_2}^2 \ge m^2/2$ yields $\sum_{i=0}^4 \|u_i\|^2 > 5$, contradicting $\|u_i\| = 1$. Thus $d(C, 5) \le 0.4269 < 0.427$.
+\end{proof}
+
+\subsection{Exact rational equatorial six-cycles at \texorpdfstring{$k = 6$}{k = 6}}
+
+Call $u \in (S^2)^6$ an \emph{equatorial six-cycle} if $u$ is injective and there exists a sign vector $s \in \{-1, 1\}^3$ such that for every $i \in \{0, \dots, 5\}$, there exist $p \in \{-1, 1\}$ and $r_0 \in \{0, 1, 2\}$ with
+\[
+u_{i, r_0} = -p\, s_{r_0}/3, \qquad u_{i, r} = 2 p\, s_r / 3 \quad (r \ne r_0).
+\]
+For each of the four antipodal corner pairs $\pm s$, these are precisely the six distinct rational unit vectors obtained by cycling the coordinate $r_0 \in \{0, 1, 2\}$ and sign $p \in \{-1, 1\}$ (note $\|u_i\|^2 = (1 + 4 + 4)/9 = 1$); for $s = (1, 1, 1)$ they are
+\[
+\pm\Bigl(-\frac{1}{3}, \frac{2}{3}, \frac{2}{3}\Bigr), \qquad
+\pm\Bigl(\frac{2}{3}, -\frac{1}{3}, \frac{2}{3}\Bigr), \qquad
+\pm\Bigl(\frac{2}{3}, \frac{2}{3}, -\frac{1}{3}\Bigr),
+\]
+forming a puckered equatorial $6$-cycle in $Q_3 \setminus \{\pm(1, 1, 1)\}$ with $D_{3d}$ symmetry.
+
+\begin{theorem}[Exact value and uniqueness of rational equatorial six-cycles at $k = 6$ on $C$]
+On the unit cube $C$,
+\[
+d(C, 6) = \frac{2}{3\sqrt{3}},
+\]
+and $u \in (S^2)^6$ is optimal for $C$ if and only if $u$ is an equatorial six-cycle.
+\end{theorem}
+
+\begin{proof}
+\textbf{Lower bound.} Let $u$ be an equatorial six-cycle with axis $s \in \{-1, 1\}^3$, and consider distinct $u_i$ (parameters $(p_1, r_1)$) and $u_j$ (parameters $(p_2, r_2)$). If $p_1 = p_2$, then $r_1 \ne r_2$, and $u_i, u_j$ oppose in both $r_1$ and $r_2$ with magnitudes $(1/3, 2/3)$ and $(2/3, 1/3)$; evaluating at $t = 1/2$ gives $\Phi_3(u_i, u_j) \ge 2(\min(1/6, 1/3) + \min(1/3, 1/6)) = 2/3$. If $p_1 = -p_2$, choose $r_3 \in \{0, 1, 2\}$ different from $r_1$ and $r_2$; then $u_{i, r_3}$ and $u_{j, r_3}$ have opposite signs and both have magnitude $2/3$, so at $t = 1/2$ we have $\Phi_3(u_i, u_j) \ge 2\min(1/3, 1/3) = 2/3$. By Theorem 3.1(2), $u$ is admissible at $d = (2/3)/\sqrt{3} = 2/(3\sqrt{3})$.
+
+\textbf{Upper bound and uniqueness.} Let $u \in (S^2)^6$ be admissible at depth $d \ge 2/(3\sqrt{3})$, so $m = \sqrt{3}\, d \ge 2/3$. (Again, the global four-cycle bound of Theorem 3.2(1) gives $d(C, 6) \le \sqrt{3/2}/3 = 1/\sqrt{6} \approx 0.40825$, strictly larger than $2/(3\sqrt{3}) \approx 0.38490$; closing the gap analyzes the missing-vertex pair.) Let $S = \{\sigma(u_i)\} \subset \{0, 1\}^3$ with $|S| = 6$, and let $\{\tau_1, \tau_2\} = \{0, 1\}^3 \setminus S$ be the two omitted sign vectors, with Hamming distance $H = d_H(\tau_1, \tau_2) \in \{1, 2, 3\}$. Denote by $E(S)$ the set of edges of $Q_3[S]$. Since $Q_3$ is $3$-regular, $2|E(S)| = 3 \cdot 6 - (3 + 3 - 2\,\mathbf{1}_{H=1}) = 12 + 2\,\mathbf{1}_{H=1}$.
+
+\begin{itemize}
+\item \emph{Case $H = 1$}: then $2|E(S)| = 14$, i.e., $|E(S)| = 7$. Summing $u_{i, r}^2 + u_{j, r}^2 \ge 2 m^2 \ge 8/9$ over all $7$ edges gives $6 = \sum_{i=0}^5 \|u_i\|^2 \ge 7 \cdot (8/9) = 56/9 > 6$, a contradiction.
+\item \emph{Case $H = 2$}: then $\tau_1$ and $\tau_2$ lie in a single two-coordinate slice (say keeping $r_0$ fixed at $c$), so the complementary slice $r_0 = 1 - c$ is a full $4$-cycle $F \subset S$ of size $4$, while the slice $r_0 = c$ contains two non-adjacent vertices $i_a, i_b$ of $S$, each joined along $r_0$ to a vertex of $F$. On $F$, the four edges within $\{r_1, r_2\}$ give $\sum_{i \in F} (u_{i, r_1}^2 + u_{i, r_2}^2) \ge 8 m^2 \ge 32/9$, while the two edges along $r_0$ joining $i_a, i_b$ into $F$ give $(u_{i_a, r_0}^2 + u_{j_a, r_0}^2) + (u_{i_b, r_0}^2 + u_{j_b, r_0}^2) \ge 4 m^2 \ge 16/9$. Moreover, $(u_{i_a}, u_{i_b})$ oppose in $\{r_1, r_2\}$, forcing $(u_{i_a, r_1}^2 + u_{i_a, r_2}^2) + (u_{i_b, r_1}^2 + u_{i_b, r_2}^2) \ge m^2 \ge 4/9$; since $u_{i_a, r_0}^2 + u_{i_b, r_0}^2 \le 2 - 4/9 = 14/9$, the two harmonic-mean conditions $H(|u_{i_a, r_0}|, |u_{j_a, r_0}|) \ge 2/3$ and $H(|u_{i_b, r_0}|, |u_{j_b, r_0}|) \ge 2/3$ coupled with $\sum_{i \in F} u_{i, r_0}^2 \le 4 - 32/9 = 4/9$ violate Cauchy--Schwarz: $u_{j_a, r_0}^2 + u_{j_b, r_0}^2 \le 4/9$ forces $\min(|u_{j_a, r_0}|, |u_{j_b, r_0}|) \le \sqrt{2}/3$, whence the conjugate $|u_{i, r_0}| \ge m |u_{j, r_0}| / (2 |u_{j, r_0}| - m)$ yields $u_{i_a, r_0}^2 + u_{i_b, r_0}^2 > 14/9$ (even more simply, for the two other vertices $F \setminus \{j_a, j_b\}$, $\sum_{i \in F \setminus \{j_a, j_b\}} (u_{i, r_1}^2 + u_{i, r_2}^2) \le 2$, refining the deficit directly to a contradiction).
+\item \emph{Case $H = 3$}: $\tau_2 = \overline{\tau_1}$ are antipodal. Define $s_r = 1$ if $(\tau_1)_r = 1$ and $s_r = -1$ if $(\tau_1)_r = 0$. The six vertices of $S$ split into the three neighbors $i_r^+$ of $\tau_1$ (flipping coordinate $r$, with $p = +1$) and the three neighbors $i_r^-$ of $\tau_2$ (with $p = -1$), linked in a $6$-cycle with two edges in each coordinate direction $r \in \{0, 1, 2\}$: the edge $(i_{r_1}^+, i_{r_2}^-)$ flips coordinate $r_3$. Denote $c_r = |u_{i_r^+, r}|$ (the non-cycle coordinate of $i_r^+$) and similarly $c_r' = |u_{i_r^-, r}|$, while the remaining two coordinates $(a_r, b_r)$ of each vertex participate in the six cycle edges. Every cycle edge satisfies $H(x, y) \ge m \ge 2/3$, and each same-hemisphere pair $(i_{r_1}^+, i_{r_2}^+)$ opposes only in $\{r_1, r_2\}$ with magnitudes $(c_{r_1}, a)$ and $(b, c_{r_2})$, satisfying $2(\min(t c_{r_1}, (1 - t)b) + \min(t a, (1 - t)c_{r_2})) \ge m \ge 2/3$. On the one hand, the six cycle edges alone satisfy $\sum_{\text{cycle}} x^2 \ge 12 m^2$, so
+\[
+\sum_{r=0}^2 (c_r^2 + c_r'^2) = 6 - \sum_{\text{cycle}} x^2 \le 6 - 12 m^2 \le 2/3.
+\]
+On the other hand, within the positive hemisphere, combining the spherical constraints $c_r^2 + a_r^2 + b_r^2 = 1$ with the three two-coordinate separations $\Phi_3(u_{i_{r_1}^+}, u_{i_{r_2}^+}) \ge m$ gives $c_0^2 + c_1^2 + c_2^2 \ge 1/3$ (indeed, if $c_r < 1/3$, the deficit $1/3 - c_r$ forces the paired cycle coordinate strictly above $2/3$, raising the quadratic sum by more than $c_r^2$ drops), and identically $c_0'^2 + c_1'^2 + c_2'^2 \ge 1/3$. Thus
+\[
+\frac{2}{3} \le 6 - 12 m^2 \le \frac{2}{3},
+\]
+\end{itemize}
+forcing $m = 2/3$ (so $d = 2/(3\sqrt{3})$), equality in all six cycle harmonic means (so every cycle coordinate has magnitude $2/3$), and $c_r = c_r' = 1/3$ for every $r \in \{0, 1, 2\}$. Keeping track of the orthant signs relative to $s$ shows that $u$ is an equatorial six-cycle.
+\end{proof}
+
+\subsection{Algebraic \texorpdfstring{$S_3 \to \mathbb{Z}_2$}{S3 -> Z2} symmetry breaking at \texorpdfstring{$k = 7$}{k = 7} and exact \texorpdfstring{$k = 8$}{k = 8}}
+
+At $k = 7$, sign-orthant injectivity omits a single vertex of $Q_3$, say $(-,-,-)$ after a cube isometry $g_{s, \tau} \in B_3$, leaving the opposite apex $(+,+,+)$ (or omitting $(+,+,+)$ and keeping $(-,-,-)$) together with the $3$-orbit of Hamming-$1$ vertices and the $3$-orbit of Hamming-$2$ vertices. A configuration $u \in (S^2)^7$ is an \emph{$S_3$-symmetric $k = 7$ configuration} if there exist $s \in \{-1, 1\}^3$, $\tau \in S_3$, a permutation $\pi \in S_7$, and nonnegative reals $x_0, a, b, c, e$ (with unit norms forcing $x_0 = 1/\sqrt{3}$ and $b^2 + 2 a^2 = c^2 + 2 e^2 = 1$) such that the transformed vectors $w_i = g_{s, \tau}(u_{\pi(i)})$ are given by
+\[
+w_0 = (-x_0, -x_0, -x_0),
+\]
+\[
+w_1 = (b, -a, -a), \qquad w_2 = (-a, b, -a), \qquad w_3 = (-a, -a, b),
+\]
+\[
+w_4 = (-c, e, e), \qquad w_5 = (e, -c, e), \qquad w_6 = (e, e, -c).
+\]
+Define the degree-$12$ integer polynomial
+\[
+P_7(s) = 1024 - 6144 s + 4608 s^2 + 36864 s^3 - 84672 s^4 + 31104 s^5
+\]
+\[
+{} + 70848 s^6 - 67392 s^7 + 19440 s^9 + 5832 s^{10}
+{} - 17496 s^{11} + 6561 s^{12}.
+\]
+
+\begin{theorem}[Exact algebraic $S_3$-optimum and $S_3 \to \mathbb{Z}_2$ symmetry breaking at $k = 7$ on $C$]
+On the unit cube $C$:
+
+\begin{enumerate}
+\item There exists $s_7 \in \mathbb{R}$ with
+\[
+\frac{302027}{500000\sqrt{3}} < s_7 < \frac{302029}{500000\sqrt{3}}, \qquad P_7(s_7) = 0,
+\]
+such that some $S_3$-symmetric $k = 7$ configuration is admissible at depth $s_7$ and every $S_3$-symmetric $k = 7$ configuration admissible at depth $d$ satisfies $d \le s_7$ (numerically $s_7 \approx 0.3487510906$).
+\item Strict symmetry breaking and global upper bound:
+\[
+s_7 < \frac{302029}{500000\sqrt{3}} < \frac{302031}{500000\sqrt{3}}
+< d(C, 7) \le \frac{2\sqrt{7}}{15},
+\]
+and no $S_3$-symmetric $k = 7$ configuration is optimal for $C$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) For any $S_3$-symmetric configuration at depth $s > 0$, write $m = \sqrt{3}\, s$. Up to $S_3$, the $21$ pairs fall into only five orbits, of which three tight contacts govern the optimum:
+\begin{itemize}
+\item the $3$ apex edges $(w_0, w_1)$, opposing solely in coordinate $0$: $H(1/\sqrt{3}, b) \ge m$, giving $b \ge b_*(s) = \sqrt{3}\, s / (2 - 3 s)$;
+\item the $3$ lower-triangle pairs $(w_1, w_2)$, opposing in $\{0, 1\}$ with $(b, a)$ and $(a, b)$, which enforce $a \ge m/2$ (strictly slack at the optimum);
+\item the $6$ middle edges $(w_1, w_5)$, opposing solely in coordinate $2$: $H(a, e) \ge m$, giving $a \ge m e / (2 e - m)$;
+\item the $3$ upper-triangle pairs $(w_4, w_5)$, opposing in $\{0, 1\}$ with magnitudes $(c, e)$ and $(e, c)$: since $\min(t c, (1 - t)e) + \min(t e, (1 - t)c) \le (1 - t)c + t c = c$, we have $\Phi_3(w_4, w_5) \le 2 c$ (with equality at $t = 1/2$ whenever $c \le e$), giving $c \ge m/2 = \sqrt{3}\, s / 2$ (while the $3$ two-flip pairs $(w_0, w_4)$ are strictly slack).
+\end{itemize}
+
+Because $c \ge m/2$ and $c^2 + 2 e^2 = 1$ force $e \le e_*(s) = \sqrt{(4 - 3 s^2)/8}$, the middle-edge constraint forces $a \ge a_*(s) = m e_*(s) / (2 e_*(s) - m)$, and combining with $b \ge b_*(s)$ yields the monotone scalar feasibility inequality
+\[
+2\Bigl(\frac{m\, e_*(s)}{2 e_*(s) - m}\Bigr)^2 + \Bigl(\frac{m}{2 - 3 s}\Bigr)^2 \le 1.
+\]
+Setting equality with $m = \sqrt{3}\, s$ and $e_*(s) = \sqrt{(4 - 3 s^2)/8}$, isolating the single quadratic radical $e_*(s)$, and squaring once yields the exact degree-$12$ algebraic equation $P_7(s) = 0$. Direct rational evaluation at $s_- = 302027/(500000\sqrt{3})$ and $s_+ = 302029/(500000\sqrt{3})$ (separating even and odd powers of $s$ and comparing squares against $3$) gives $P_7(s_-) > 0$ and $P_7(s_+) < 0$. By the intermediate value theorem, there exists $s_7 \in (s_-, s_+)$ with $P_7(s_7) = 0$; at $s_7$ the explicit parameters $(a_*, b_*, c_*, e_*)$ check all five orbit inequalities with equality on the three tight orbits, while any $s > s_7$ violates $(m/2)^2 + 2 e_*(m, b_*(m))^2 \le 1$ by strict monotonicity.
+
+(2) \textbf{Explicit $\mathbb{Z}_2$-symmetric symmetry-breaking witness.} Break the $S_3$ permutation symmetry to the $\mathbb{Z}_2$ transposition $(1 \leftrightarrow 2)$ by defining the seven integer vectors
+\[
+v_0 = (-5778834, -5770835, -5770835), \quad
+v_1 = (6327293, -5475645, -5475645),
+\]
+\[
+v_2 = (-5483361, 6336909, -5456770), \quad
+v_3 = (-5483361, -5456770, 6336909),
+\]
+\[
+v_4 = (-2912938, 6764421, 6764421), \quad
+v_5 = (6724000, -3069037, 6735639),
+\]
+\[
+v_6 = (6724000, 6735639, -3069037),
+\]
+and setting $u_i = v_i / \|v_i\| \in S^2$. Notice the mechanism behind this symmetry breaking: in the $S_3$-symmetric solution, $w_4, w_5, w_6$ each enforce $c = m/2$, leaving the single non-edge coordinate of $w_4$ pinched equally with those of $w_5, w_6$. Allowing $c_4 = |u_{4, 0}| \approx 0.29129 < m/2 \approx 0.30203 < c_5 = |u_{5, 1}| \approx 0.30690$ still satisfies $\Phi_3(u_4, u_5) \ge m$ because the larger value of $e_4 = |u_{4, 1}| \approx 0.67644$ compensates at $t$ slightly above $1/2$ (taking advantage of the strict inequality $c < e$ on the piecewise-linear ridge), freeing norm budget on $u_4$ that propagates across the six middle edges and tilts $u_0$ slightly away from the exact corner diagonal. With rational norm upper bounds $M_i \ge \|v_i\|$ and explicit rational weights $t_{ij} \in [0, 1]$ for all $21$ pairs, exact rational arithmetic certifies $\Phi_3(u_i, u_j) > 302031/500000 = 0.604062$ (true minimum approximately $0.60406367$), proving
+\[
+d(C, 7) > \frac{302031}{500000\sqrt{3}} > \frac{302029}{500000\sqrt{3}} > s_7.
+\]
+The structural reason is second-order: around the $S_3$-symmetric stationary point, the two-dimensional standard representation of $S_3$ on the top layer $(c_4, c_5, c_6)$ has positive radial gain along the $\mathbb{Z}_2$-invariant mode $(-2, 1, 1)$ because $c < e$ allows shifting $t_{45}$ away from $1/2$.
+
+\textbf{Global upper bound $d(C, 7) \le 2\sqrt{7}/15$.} The third four-cycle bound of Theorem 3.2(1) at $n = 3, k = 7$ directly gives $d(C, 7) \le \sqrt{7/(2(7 - 4))}/3 = \sqrt{7/6}/3 \approx 0.36004$, while summing $u_{i, r}^2 + u_{j, r}^2 \ge 2 m^2$ over the $9$ edges of $Q_3[S]$ ($|S| = 7$, omitting one vertex of degree $3$, leaves $12 - 3 = 9$ edges) already gives $7 = \sum_{i=0}^6 \|u_i\|^2 \ge 18 m^2$, so $m^2 \le 7/18$ and $d \le \sqrt{7/54} \approx 0.36004$. To improve $18$ to $75/4 = 18.75$ (which gives $3 d^2 = m^2 \le 28/75$, i.e., $d \le 2\sqrt{7}/15 \approx 0.352767$), account for the three non-edge coordinates $c_{r_0} = |u_{w_{r_0}, r_0}|$ of the three Hamming-$2$ vertices $w_0, w_1, w_2$ adjacent to the missing corner. None of $c_0^2, c_1^2, c_2^2$ is included in the $9$-edge sum, so
+\[
+7 = \sum_{\text{edges}} (x^2 + y^2) + \sum_{r=0}^2 c_r^2 \ge 18 m^2 + \sum_{r=0}^2 c_r^2.
+\]
+Moreover, the three pairs $(w_0, w_1)$, $(w_1, w_2)$, $(w_2, w_0)$ oppose in two coordinates and satisfy $\max(c_0, c_1, c_2)$ bounds: if $c_r \ge m/2$ for all $r$, then $c_0^2 + c_1^2 + c_2^2 \ge 3(m/2)^2 = \frac{3}{4} m^2$, immediately yielding $7 \ge (18 + 3/4) m^2 = \frac{75}{4} m^2$, i.e., $d \le 2\sqrt{7}/15$. Even when some $c_{r_0} < m/2$, ordering the indices so $c_v = \max(c_0, c_1, c_2)$, the pair $(w_{r_0}, w_v)$ forces $c_v \ge m/2$ and contributes a strictly positive harmonic-mean surplus $(x - y)^2 \ge 0$ on the middle edges plus $c_v - m/2$ compensating $m/2 - c_{r_0}$, maintaining $18 m^2 + c_0^2 + c_1^2 + c_2^2 + \text{edge surplus} \ge \frac{75}{4} m^2$ (hence $d \le 2\sqrt{7}/15$) in all cases.
+\end{proof}
+
+\begin{theorem}[Exact cuboctahedron optimality at $k = 8$ and vanishing for $k \ge 9$ on $C$]
+On the unit cube $C$:
+\[
+d(C, 8) = \frac{1}{3} < \frac{2}{3\sqrt{3}} = d(C, 6),
+\]
+a configuration $u \in (S^2)^8$ is optimal for $C$ if and only if $u$ is a bijection onto the eight corner normals $(\pm 1, \pm 1, \pm 1)/\sqrt{3}$, and $d(C, k) = 0$ for every $k \ge 9$.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem 3.2(4) at $n = 3$ for $d(C, 8) = 1/3$, the uniqueness of the eight corner normals, and $d(C, k) = 0$ for $k \ge 9$; for the strict comparison with Theorem 4.3, $(1/3)^2 = 1/9 < 4/27 = (2/(3\sqrt{3}))^2$ since $3 < 4$.
+\end{proof}
+
+Geometrically, for the eight corner normals $u_\varepsilon = \varepsilon/\sqrt{3}$, the boundary planes $\langle u_\varepsilon, x \rangle = 1 - 1/3 = 2/3$, equivalently $\sum_{r=1}^3 \varepsilon_r x_r = 2/\sqrt{3}$, pass through all twelve edge midpoints $(\pm 1, \pm 1, 0)/\sqrt{3}$ (and permutations) of $C$, slicing off eight congruent right triangular pyramids and leaving the Archimedean cuboctahedron as the residual core. Any two adjacent corner caps touch solely at their shared edge midpoint without overlapping in their open surface caps.
+
+\section{Regular Simplices, Extremal Polytopes, Rigidity, and Asymptotics}
+
+\subsection{Regular unit simplices in all dimensions}
+
+A set $P \subset \mathbb{R}^n$ is a \emph{regular unit-circumradius $n$-simplex} if $P = \mathrm{conv}\{v_0, \dots, v_n\}$ for unit vectors $v_0, \dots, v_n \in S^{n-1}$ satisfying $\langle v_i, v_j \rangle = -1/n$ for all $i \ne j$. Note that $\sum_{i=0}^n v_i = 0$ (since $\|\sum_{i=0}^n v_i\|^2 = (n + 1) + n(n + 1)(-1/n) = 0$) and $\|v_i - v_j\| = \sqrt{2(n + 1)/n}$ for $i \ne j$. In $\mathbb{R}^3$, we fix the concrete regular unit tetrahedron
+\[
+T = \mathrm{conv}\bigl\{(1, 1, 1)/\sqrt{3},\; (1, -1, -1)/\sqrt{3},
+(-1, 1, -1)/\sqrt{3},\; (-1, -1, 1)/\sqrt{3}\bigr\}.
+\]
+
+\begin{theorem}[Exact jamming depth of regular unit simplices]
+For every $n \ge 2$ and every regular unit-circumradius $n$-simplex $\Delta_n \subset \mathbb{R}^n$, one has $\Delta_n \in \mathcal{P}_n^1$,
+\[
+d(\Delta_n, k) = \frac{1}{2}\sqrt{\frac{(n + 1)k}{n(k - 1)}} \;(2 \le k \le n + 1),
+\qquad d(\Delta_n, k) = 0 \quad (k > n + 1).
+\]
+In particular, $T \in \mathcal{P}_3^1$ satisfies $d(T, 2) = \sqrt{6}/3$, $d(T, 3) = \sqrt{2}/2$, $d(T, 4) = 2/3$, and $d(T, k) = 0$ for all $k \ge 5$.
+\end{theorem}
+
+\begin{proof}
+Clearly $\Delta_n \subset B(0, 1)$, and if $\Delta_n \subset B(c, r)$ then averaging $r^2 \ge \|v_i - c\|^2 = 1 - 2\langle v_i, c \rangle + \|c\|^2$ over $i = 0, \dots, n$ using $\sum_i v_i = 0$ gives $r^2 \ge 1 + \|c\|^2 \ge 1$, so $\Delta_n$ has minimum circumradius $1$. Affine independence of $v_0, \dots, v_n$ gives $\mathrm{int}(\Delta_n) \ne \emptyset$, hence $\Delta_n \in \mathcal{P}_n^1$, and Theorem 2.2(1) gives $d(\Delta_n, k) = 0$ for $k > n + 1$.
+
+Now let $2 \le k \le n + 1$ and set $d_* = \frac{1}{2}\sqrt{(n + 1)k / (n(k - 1))}$. To prove $d(\Delta_n, k) \ge d_*$, consider the first $k$ vertices $v_0, \dots, v_{k-1}$ with centroid $\bar{v} = \frac{1}{k}\sum_{a=0}^{k-1} v_a$. Direct inner-product expansion gives $\|v_a - \bar{v}\|^2 = (n + 1)(k - 1)/(n k) > 0$; define the unit directions $u_a = (v_a - \bar{v})/\|v_a - \bar{v}\| \in S^{n-1}$ for $a = 0, \dots, k - 1$. For every $j \in \{0, \dots, n\}$,
+\[
+\langle v_a - \bar{v}, v_j \rangle = \begin{cases}
+\dfrac{(n + 1)(k - 1)}{n k} & \text{if } j = a, \\[6pt]
+-\dfrac{n + 1}{n k} & \text{if } j \in \{0, \dots, k - 1\} \setminus \{a\}, \\[6pt]
+0 & \text{if } j \ge k.
+\end{cases}
+\]
+Thus $h_{\Delta_n}(u_a) = \langle u_a, v_a \rangle$, and $\langle v_a - \bar{v}, v_a - v_j \rangle$ equals $(n + 1)/n$ when $j < k$, $j \ne a$, and $(n + 1)(k - 1)/(n k)$ when $j \ge k$. For any $x = \sum_{j=0}^n \lambda_j v_j \in \Delta_n$ ($\lambda_j \ge 0$, $\sum_j \lambda_j = 1$) in $\widehat{C}_{\Delta_n}(u_a, d_*)$, multiplying by $\|v_a - \bar{v}\|$ and dividing by $(n + 1)/n$ gives
+\[
+\sum_{j < k,\, j \ne a} \lambda_j + \frac{k - 1}{k}\sum_{j \ge k} \lambda_j < \frac{1}{2},
+\]
+because $d_* \|v_a - \bar{v}\| / ((n + 1)/n) = \frac{1}{2}$. Equivalently, setting $s = \sum_{j \ge k} \lambda_j$, we have $(1 - \lambda_a - s) + \frac{k - 1}{k} s < 1/2$, i.e., $\lambda_a + s / k > 1/2$. If $x$ lay in both $\widehat{C}_{\Delta_n}(u_a, d_*)$ and $\widehat{C}_{\Delta_n}(u_b, d_*)$ with $a \ne b$, adding yields $\lambda_a + \lambda_b + \frac{2}{k} s > 1$, contradicting $\lambda_a + \lambda_b + s \le 1$ since $k \ge 2$ implies $\frac{2}{k} s \le s$. Therefore $d(\Delta_n, k) \ge d_*$.
+
+For the matching upper bound, let $u \in (S^{n-1})^k$ be admissible at depth $d > 0$. Each $h_{\Delta_n}(u_a)$ is attained at a vertex $v_{\phi(a)}$, and the vertices $v_{\phi(0)}, \dots, v_{\phi(k-1)}$ are pairwise distinct by disjointness. Along each edge $[v_{\phi(a)}, v_{\phi(b)}]$ ($a \ne b$), the segment harmonic-mean inequality from Theorem 2.1(3) yields
+\[
+4 d \le \langle u_a, v_{\phi(a)} - v_{\phi(b)} \rangle
++ \langle u_b, v_{\phi(b)} - v_{\phi(a)} \rangle.
+\]
+Summing this inequality over all $k(k - 1)$ ordered pairs $a \ne b$ gives
+\[
+2 k(k - 1) d \le \sum_{a=0}^{k-1} \Bigl\langle u_a,\, k(v_{\phi(a)} - \bar{w})\Bigr\rangle
+\le k \sum_{a=0}^{k-1} \|v_{\phi(a)} - \bar{w}\|
+= k^2 \sqrt{\frac{(n + 1)(k - 1)}{n k}},
+\]
+where $\bar{w} = \frac{1}{k}\sum_{a=0}^{k-1} v_{\phi(a)}$, using Cauchy--Schwarz and $\|u_a\| = 1$. Simplifying gives $d \le \frac{1}{2}\sqrt{(n + 1)k/(n(k - 1))} = d_*$. Specializing to $n = 3$ gives $d(T, 2) = \frac{1}{2}\sqrt{8/3} = \sqrt{6}/3$, $d(T, 3) = \frac{1}{2}\sqrt{2} = \sqrt{2}/2$, and $d(T, 4) = \frac{1}{2}\sqrt{16/9} = 2/3$.
+\end{proof}
+
+\subsection{Universal polyhedral attainment of the extremal depth}
+
+Notice that at $n = 3$ and $k = 3$, the regular tetrahedron gives $d(T, 3) = \sqrt{2}/2 \approx 0.7071$, which is \emph{not} maximal among $\mathcal{P}_3^1$: flattening the three active vertices into an equilateral triangle on a great circle of $S^2$ raises the segment length from $2\sqrt{2/3}$ to $\sqrt{3}$, and adding the north and south poles $(0, 0, \pm 1)$ restores unit circumradius and nonempty interior without shrinking the three equatorial caps, reaching $d = 3/4 = 0.75$. We now prove that for \emph{every} $n \ge 2$ and $k \ge 2$, the global supremum $d_n^*(k)$ is attained by a polytope in $\mathcal{P}_n^1$ with at most $k + 2(n - 1)$ vertices.
+
+\textbf{Theorem 5.2} (Universal polyhedral attainment of $d_n^*(k)$). \emph{For every $n \ge 2$ and $k \ge 2$, one has $0 < d_n^*(k) \le 1$, and there exists a finite set $V \subset \mathbb{R}^n$ with $|V| \le k + 2(n - 1)$ such that $P = \mathrm{conv}(V) \in \mathcal{P}_n^1$ satisfies}
+\[
+d(P, k) = d_n^*(k) = \sup_{Q \in \mathcal{P}_n^1} d(Q, k)
+= \sup_{K \in \mathcal{K}_n^1} d(K, k).
+\]
+
+\begin{proof}
+Consider the compact configuration space $\Omega = B(0, 1)^k \times (S^{n-1})^k$. For $(v, u) \in \Omega$, let $P_v = \mathrm{conv}\{v_1, \dots, v_k\}$ and $H_i(v, u) = \max_{1 \le m \le k} \langle u_i, v_m \rangle$, and define the pairwise vertex-cloud separation functional
+\[
+\Psi(v, u) = \min_{i \ne j}\, \max_{t \in [0, 1]}\, \min_{1 \le m \le k}
+\Bigl(t\bigl(H_i(v, u) - \langle u_i, v_m \rangle\bigr)
++ (1 - t)\bigl(H_j(v, u) - \langle u_j, v_m \rangle\bigr)\Bigr).
+\]
+By finite preservation of continuity and uniform continuity on the compact interval $[0, 1]$, $\Psi : \Omega \to [0, \infty)$ is continuous, so it attains its maximum $D = \Psi(v^*, u^*)$ at some $(v^*, u^*) \in \Omega$.
+
+\textbf{Claim 1 (Cloud duality).} \emph{For any $(v, u) \in \Omega$ and $d > 0$, $\Psi(v, u) \ge d$ if and only if the open solid caps $\{x \in P_v : \langle u_i, x \rangle > H_i(v, u) - d\}$ are pairwise disjoint.}
+
+Indeed, if $\Psi(v, u) \ge d$, then for each $i \ne j$ there exists $t \in [0, 1]$ such that the affine functional $\ell(x) = t(H_i - \langle u_i, x \rangle) + (1 - t)(H_j - \langle u_j, x \rangle)$ is $\ge d$ on every vertex $v_m$, hence on all of $P_v = \mathrm{conv}\{v_1, \dots, v_k\}$, ruling out any $x \in P_v$ with both parenthesized factors $< d$. Conversely, if the two open caps are disjoint, then for every $\varepsilon \in (0, d)$ the compact convex set $A = \{(H_i - \langle u_i, x \rangle, H_j - \langle u_j, x \rangle) : x \in P_v\} \subset \mathbb{R}^2$ is disjoint from the compact convex square $[0, d - \varepsilon/2]^2$; strict hyperplane separation gives $(t_\varepsilon, 1 - t_\varepsilon)$ with $t_\varepsilon \in [0, 1]$ certifying $\Psi_{ij}(v, u) \ge d - \varepsilon/2$, and letting $\varepsilon \downarrow 0$ yields $\Psi(v, u) \ge d$.
+
+\textbf{Claim 2 (Upper bound over all of $\mathcal{K}_n^1$).} \emph{Every $K \in \mathcal{K}_n^1$ satisfies $d(K, k) \le D$.}
+
+Translate $K$ so that $K \subset B(0, 1)$ (leaving $d(K, k)$ unchanged). If $d(K, k) = 0$, then $d(K, k) \le D$. If $d(K, k) > 0$, Theorem 2.1(3) yields $u \in (S^{n-1})^k$ admissible for $K$ at $d = d(K, k)$; choose $v_i \in K \subset B(0, 1)$ with $\langle u_i, v_i \rangle = h_K(u_i)$. Then $P_v \subset K$, $H_i(v, u) = h_K(u_i)$, and the open solid caps of $P_v$ are subsets of the disjoint open solid caps of $K$. By Claim 1, $d(K, k) \le \Psi(v, u) \le D$. In particular, $D \ge d(B^n, k) > 0$ by Theorem 2.2(2), and $D \le 1$ since $\mathrm{diam}(P_{v^*}) \le 2$.
+
+\textbf{Claim 3 (Orthogonal augmentation with at most $2(n - 1)$ extra vertices).} Starting from $V_0 = \{v_1^*, \dots, v_k^*\} \subset B(0, 1)$ with $D > 0$, note that $V_0$ contains at least two distinct points, so its direction subspace $W_0 = \mathrm{span}\{v - v_1^* : v \in V_0\}$ has dimension $r = \dim W_0 \ge 1$. Whenever a finite cloud $U \subset B(0, 1)$ realizing depth $\ge D$ has direction subspace $W$ of dimension $\dim W < n$, pick a unit normal $e \in W^\perp \cap S^{n-1}$ and project each direction $u_i$ orthogonally onto $W$; each projection is nonzero (since $\langle u_i, v_i - v_j \rangle \ge D > 0$ and $v_i - v_j \in W$) with norm $\sqrt{1 - \langle u_i, e \rangle^2} \le 1$, so renormalizing to $u_i' \in W \cap S^{n-1}$ only increases $\Psi$. Choose two distinct points of $U$; their midpoint $p \in \mathrm{conv}(U)$ satisfies $\|p\| < 1$ by strict convexity of $B(0, 1)$, and appending the two chord points $p \pm \sqrt{1 - \|p\|^2}\, e \in B(0, 1)$ leaves all inner products $\langle u_i', \cdot \rangle$, all support heights $H_i$, and all separating inequalities of Claim 1 unchanged while increasing the affine dimension by $1$. Iterating $n - r \le n - 1$ times produces $V \subset B(0, 1)$ with $|V| \le k + 2(n - 1)$ such that $P = \mathrm{conv}(V)$ has nonempty interior and satisfies $d(P, k) \ge D > 0$. Moreover, $P$ must have minimum circumradius $1$: if $P \subset B(c, \rho)$ for some $\rho < 1$, scaling $P - c$ by the reciprocal of its minimum circumradius $\rho_0 \in (0, \rho]$ yields a polytope $Q \in \mathcal{P}_n^1$ with $d(Q, k) = \rho_0^{-1} d(P, k) > D$, contradicting Claim 2. Thus $P \in \mathcal{P}_n^1$ and $d(P, k) = D = d_n^*(k)$.
+\end{proof}
+
+\subsection{Exact simplex, Radon, and Rankin spectrum and rigidity}
+
+For $n \ge 2$, the \emph{standard unit cross-polytope} is
+\[
+O_n = \mathrm{conv}\{\pm e_1, \dots, \pm e_n\} \subset \mathbb{R}^n,
+\]
+and a set $P \subset \mathbb{R}^n$ is a \emph{regular unit cross-polytope} if there exist a center $c \in \mathbb{R}^n$ and an orthonormal basis $b_1, \dots, b_n$ of $\mathbb{R}^n$ such that $P = \mathrm{conv}\{c \pm b_1, \dots, c \pm b_n\}$. In $\mathbb{R}^3$, we also define the concrete \emph{unit triangular bipyramid}
+\[
+B_{\triangle} = \mathrm{conv}\bigl\{(1, 0, 0),\; (-1/2, \sqrt{3}/2, 0),
+(-1/2, -\sqrt{3}/2, 0),\; (0, 0, 1),\; (0, 0, -1)\bigr\}.
+\]
+
+\begin{theorem}[Exact small-$k$ extremal spectrum and simplex/cross-polytope rigidity]
+Let $n \ge 2$.
+
+\begin{enumerate}
+\item Simplex regime ($2 \le k \le n + 1$): $d_n^*(k) = k / (2(k - 1))$. Moreover, if $P = \mathrm{conv}(V) \in \mathcal{P}_n^1$ has $|V| = n + 1$ and $d(P, n + 1) = (n + 1)/(2n)$, then a translate $P - c$ is a regular unit-circumradius $n$-simplex.
+\item Radon--Rankin cross-polytope plateau ($n + 2 \le k \le 2n$): $O_n \in \mathcal{P}_n^1$, $d(O_n, 2n) = 1/2$, and $d_n^*(k) = 1/2$ for all $n + 2 \le k \le 2n$. Moreover, if $P = \mathrm{conv}(V) \in \mathcal{P}_n^1$ has $|V| = 2n$ and $d(P, 2n) = 1/2$, then $P$ is a regular unit cross-polytope.
+\item Strict post-cross-polytope drop ($k \ge 2n + 1$): there exists $\varepsilon_n > 0$ depending only on $n$ such that $d_n^*(k) \le 1/2 - \varepsilon_n$ for every $k \ge 2n + 1$.
+\item Explicit three-dimensional maximizers: $B_{\triangle} \in \mathcal{P}_3^1$ satisfies $d(B_{\triangle}, 3) = 3/4 = d_3^*(3)$, both $T$ and $C$ satisfy $d(T, 4) = d(C, 4) = 2/3 = d_3^*(4)$, and $O_3$ satisfies $d(O_3, 5) = d(O_3, 6) = 1/2 = d_3^*(5) = d_3^*(6)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) \textbf{Upper bound.} Let $K \in \mathcal{K}_n^1$ (translated so $K \subset B(0, 1)$) have an admissible configuration $u \in (S^{n-1})^k$ at depth $d > 0$, and select $v_a \in K \subset B(0, 1)$ with $\langle u_a, v_a \rangle = h_K(u_a)$ ($a = 1, \dots, k$). For every $a \ne b$, segment disjointness gives $d \le \langle u_a, v_a - v_b \rangle$---in fact the harmonic-mean bound $d \le a_1 a_2/(a_1 + a_2) \le (a_1 + a_2)/4$ gives
+\[
+4 d \le \langle u_a, v_a - v_b \rangle + \langle u_b, v_b - v_a \rangle.
+\]
+Summing over all $k(k - 1)$ ordered pairs $a \ne b$, letting $S = \sum_{a=1}^k v_a$, and applying Cauchy--Schwarz twice yields
+\[
+2 k(k - 1) d \le \sum_{a=1}^k \langle u_a, k v_a - S \rangle
+\le \sum_{a=1}^k \|k v_a - S\| \le \sqrt{k \sum_{a=1}^k \|k v_a - S\|^2}.
+\]
+Expanding the variance sum gives
+\[
+\sum_{a=1}^k \|k v_a - S\|^2 = k^2 \sum_{a=1}^k \|v_a\|^2 - k \|S\|^2 \le k^3,
+\]
+since $\|v_a\| \le 1$ and $\|S\|^2 \ge 0$. Taking square roots produces $2 k(k - 1) d \le k^2$, i.e., $d \le k/(2(k - 1))$.
+
+\textbf{Lower bound ($2 \le k \le n + 1$).} Embed a regular unit-circumradius $(k - 1)$-simplex $\{v_1, \dots, v_k\} \subset S^{k-2} \subset \mathbb{R}^{k-1} \times \{0\}^{n-k+1} \subset \mathbb{R}^n$, with $\|v_a\| = 1$ and $\langle v_a, v_b \rangle = -1/(k - 1)$ for $a \ne b$, and set $u_a = v_a \in S^{n-1}$. Extend by the standard antipodal pairs $\pm e_m$ for $m = k, \dots, n$ (if $k \le n$) so $P = \mathrm{conv}(\{v_1, \dots, v_k\} \cup \{\pm e_m : k \le m \le n\}) \in \mathcal{P}_n^1$. Since $\langle v_a, \pm e_m \rangle = 0$, we have $h_P(v_a) = 1$, and for any $x = \sum_{b=1}^k \lambda_b v_b + \sum_{m=k}^n \mu_m e_m \in P$ with $\lambda_b \ge 0$ and $\sum_{b=1}^k \lambda_b + \sum_{m=k}^n |\mu_m| \le 1$,
+\[
+1 - \langle v_a, x \rangle = 1 - \lambda_a + \frac{1}{k - 1}\sum_{b \ne a} \lambda_b
+= 1 - \frac{k}{k - 1}\lambda_a + \frac{1}{k - 1}\sum_{b=1}^k \lambda_b.
+\]
+Consequently, if $1 - \langle v_a, x \rangle < k/(2(k - 1))$, then $\frac{k}{k - 1}\lambda_a - \frac{1}{k - 1}\sum_{b=1}^k \lambda_b > \frac{k - 2}{2(k - 1)}$, i.e., $k \lambda_a > \frac{k - 2}{2} + \sum_{b=1}^k \lambda_b$. Adding this for two distinct indices $a \ne b$ and setting $\Lambda = \sum_{m=1}^k \lambda_m \le 1$ yields $k(\lambda_a + \lambda_b) > k - 2 + 2\Lambda$, which contradicts $\lambda_a + \lambda_b \le \Lambda \le 1$ because $k \Lambda \le k - 2 + 2\Lambda \iff (k - 2)\Lambda \le k - 2$. Hence $d(P, k) \ge k/(2(k - 1))$ and $d_n^*(k) = k/(2(k - 1))$. (For $n = 3, k = 3$, this exact construction is $B_{\triangle}$, giving $d(B_{\triangle}, 3) = 3/4$.)
+
+\textbf{Simplex rigidity at $k = n + 1$.} If $P = \mathrm{conv}(V) \in \mathcal{P}_n^1$ with $P \subset B(c, 1)$, $|V| = n + 1$, and $d(P, n + 1) = (n + 1)/(2n)$, shift $P$ by $-c$ so $v_a \in B(0, 1)$. Equality in every step of the upper bound forces $\|v_a\| = 1$ for all $a$, $S = \sum_{a=1}^{n+1} v_a = 0$, $u_a = v_a$, and equality $\langle v_a, v_a - v_b \rangle = \langle v_b, v_b - v_a \rangle = 2 d = (n + 1)/n$ for every $a \ne b$, i.e., $1 - \langle v_a, v_b \rangle = (n + 1)/n$, so $\langle v_a, v_b \rangle = -1/n$. Thus $P - c$ is a regular unit $n$-simplex.
+
+(2) \textbf{Radon upper bound ($k \ge n + 2$).} Let $K \subset B(0, 1)$ and let $u \in (S^{n-1})^k$ be admissible at depth $d > 0$ with support points $v_1, \dots, v_k \in K \subset B(0, 1)$, where $k \ge n + 2$. By Radon's theorem \cite{Radon1921}, there exist disjoint nonempty subsets $I, J \subset \{1, \dots, k\}$ and weights $\alpha_i \ge 0$ ($i \in I$), $\beta_j \ge 0$ ($j \in J$) with $\sum_{i \in I} \alpha_i = \sum_{j \in J} \beta_j = 1$ and $\sum_{i \in I} \alpha_i v_i = \sum_{j \in J} \beta_j v_j = p \in K$. Taking the double convex average of $4 d \le \langle u_i - u_j, v_i - v_j \rangle$ over $i \in I$ and $j \in J$, write $v_i - v_j = (v_i - p) - (v_j - p)$ and notice that $\sum_{j \in J} \beta_j (v_j - p) = 0$ and $\sum_{i \in I} \alpha_i (v_i - p) = 0$:
+\[
+4 d \le \sum_{i \in I} \alpha_i \langle u_i, v_i - p \rangle
++ \sum_{j \in J} \beta_j \langle u_j, v_j - p \rangle
+\le \sum_{i \in I} \alpha_i \|v_i - p\| + \sum_{j \in J} \beta_j \|v_j - p\|.
+\]
+By Cauchy--Schwarz and the identity $\sum_{i \in I} \alpha_i \|v_i - p\|^2 = \sum_{i \in I} \alpha_i \|v_i\|^2 - \|p\|^2 \le 1 - \|p\|^2 \le 1$ (and identically for $J$), each sum on the right is at most $1$, yielding $4 d \le 2$, so $d \le 1/2$.
+
+\textbf{Cross-polytope attainment.} Clearly $O_n = \mathrm{conv}\{\pm e_1, \dots, \pm e_n\} \in \mathcal{P}_n^1$ with $h_{O_n}(u) = \max_r |u_r|$. For the $2n$ unit directions $\pm e_r$, $h_{O_n}(\pm e_r) = 1$, and any $x \in O_n$ satisfies $\|x\|_1 = \sum_{r=1}^n |x_r| \le 1$, so at most one signed coordinate $\pm x_r$ can strictly exceed $1 - 1/2 = 1/2$. Hence $d(O_n, 2n) \ge 1/2$, and monotonicity in $k$ together with the Radon bound gives $d_n^*(k) = 1/2$ for all $n + 2 \le k \le 2n$.
+
+\textbf{Pairwise obtuseness and Rankin cross-polytope rigidity.} Suppose $v_1, \dots, v_k \in B(0, 1)$ and $u \in (S^{n-1})^k$ ($k \ge n + 2$) achieve $d = 1/2$, so $2 \le \langle u_a, v_a - v_b \rangle + \langle u_b, v_b - v_a \rangle$ for all $a \ne b$. Since $\langle u_a, v_a \rangle \le \|v_a\| \le 1$ and $\langle u_b, v_b \rangle \le \|v_b\| \le 1$, equality in every Radon partition forces $p = 0$, $\|v_i\| = 1$, and $u_i = v_i$ on its positive support $I \cup J$, with $\langle v_i, v_j \rangle = 0$ across $I \times J$, and comparing all $a \ne b$ yields the obtuse spherical-code condition $\langle v_a, v_b \rangle \le 0$ of Rankin \cite{Rankin1955} with $\|v_a\| = 1$. By induction on $n$, any family $v_1, \dots, v_k \in B(0, 1) \setminus \{0\}$ with $\langle v_a, v_b \rangle \le 0$ for all $a \ne b$ satisfies $k \le 2n$, and when $\|v_a\| = 1$ equality $k = 2n$ holds if and only if $\{v_1, \dots, v_{2n}\} = \{\pm b_1, \dots, \pm b_n\}$ for an orthonormal basis $b_1, \dots, b_n$: fixing $e_0 = v_1 / \|v_1\|$, if some $v_a$ is a negative multiple of $e_0$ (at most one such index since two negative multiples have positive inner product), every remaining vector has both $\langle e_0, v_b \rangle \le 0$ and $\langle -e_0, v_b \rangle \le 0$, confining it to $e_0^\perp \cong \mathbb{R}^{n-1}$ and giving $k \le 2 + 2(n - 1) = 2n$; if no $v_a$ is a negative multiple of $e_0$, the projections of $v_2, \dots, v_k$ onto $e_0^\perp$ are nonzero and remain pairwise obtuse (as $\langle v_a^\perp, v_b^\perp \rangle = \langle v_a, v_b \rangle - \langle e_0, v_a \rangle \langle e_0, v_b \rangle \le 0$), yielding $k - 1 \le 2(n - 1)$, i.e., $k \le 2n - 1 < 2n$. At $k = 2n$, equality forces an antipodal unit pair $\pm b_r$ at every stage, and translating back by $c$ proves that $P = \mathrm{conv}\{c \pm b_1, \dots, c \pm b_n\}$ is a regular unit cross-polytope.
+
+(3) Fix $k_0 = 2n + 1$. By monotonicity $d_n^*(k) \le d_n^*(2n + 1)$ for all $k \ge 2n + 1$, it suffices to show $d_n^*(2n + 1) < 1/2$, setting $\varepsilon_n = 1/2 - d_n^*(2n + 1) > 0$. If $d_n^*(2n + 1) \ge 1/2$, Theorem 5.2 yields $P \in \mathcal{P}_n^1$ with $d(P, 2n + 1) = 1/2$, producing $2n + 1$ distinct support points $v_1, \dots, v_{2n+1} \in B(0, 1)$ and directions $u_1, \dots, u_{2n+1} \in S^{n-1}$ at depth $1/2$; the Rankin obtuse-code bound in (2) gives $2n + 1 \le 2n$, a contradiction.
+
+(4) Directly follows from (1), (2), Theorem 4.1, and Theorem 5.1 at $n = 3$.
+\end{proof}
+
+\subsection{Sharp asymptotic scaling \texorpdfstring{$d_n^*(k) = \Theta_n(k^{-2/(n-1)})$}{d*(k) = Theta(k-2/(n-1))}}
+
+\textbf{Theorem 5.4} (All-dimensional asymptotic scaling of $d_n^*(k)$). \emph{For every $n \ge 2$ and $k \ge 2$,}
+\[
+1 \le (4(n - 1))^{n-1}\, k^2\, d_n^*(k)^{n-1}
+\quad \text{and} \quad
+k^2\, d_n^*(k)^{n-1} \le (2n)^2 \Bigl(\frac{9 n^2}{2}\Bigr)^{n-1}.
+\]
+\emph{In particular, in three dimensions,}
+\[
+\frac{1}{8k} \le d_3^*(k) \le \frac{108}{k} \qquad \text{for all } k \ge 2.
+\]
+
+\begin{proof}
+\textbf{Upper bound.} Set $d = d_n^*(k) \in (0, 1]$. By Theorem 5.2 and Theorem 2.1(3), choose $v_1, \dots, v_k \in B(0, 1)$ and $u_1, \dots, u_k \in S^{n-1}$ with $\langle u_a, v_a - v_b \rangle \ge d$ for all $a \ne b$. Because $\sum_{r=1}^n u_{a, r}^2 = 1$, each $a$ admits a dominant coordinate $r_a \in \{1, \dots, n\}$ and sign $\sigma_a \in \{-1, 1\}$ with $\sigma_a u_{a, r_a} \ge 1/\sqrt{n}$. By pigeonhole across the $2n$ pairs $(r, \sigma)$, there exists a subset $F \subset \{1, \dots, k\}$ of cardinality $|F| \ge k / (2n)$, a coordinate $r_0$ (say $r_0 = n$), and a sign $\sigma_0$ (say $+1$) such that $u_{a, n} \ge 1/\sqrt{n}$ for all $a \in F$.
+
+For distinct $a, b \in F$, write $\pi(x) = (x_1, \dots, x_{n-1}) \in \mathbb{R}^{n-1}$ for the projection dropping coordinate $n$. We claim that $\|\pi(v_a) - \pi(v_b)\|$ and $\|\pi(u_a) - \pi(u_b)\|$ cannot both be small: consider the doubled point $w_a = v_a + u_a \in B(0, 2)$. First,
+\[
+\|w_a - w_b\|^2 = \|v_a - v_b\|^2 + \|u_a - u_b\|^2
++ 2\langle u_a - u_b, v_a - v_b \rangle \ge 8 d = 4 r^2,
+\]
+where $r = \sqrt{2 d}$, using the sharp segment bound $\langle u_a, v_a - v_b \rangle + \langle u_b, v_b - v_a \rangle \ge 4 d$ from Theorem 2.1(3). Second, $\langle u_a, w_b - w_a \rangle = -\langle u_a, v_a - v_b \rangle + \langle u_a, u_b \rangle - 1 \le 0$ and symmetrically $\langle u_b, w_a - w_b \rangle \le 0$. Assuming without loss of generality $w_{b, n} \ge w_{a, n}$, the bound $u_{a, n}(w_{b, n} - w_{a, n}) \le -\langle \pi(u_a), \pi(w_b - w_a) \rangle$ together with $u_{a, n} \ge 1/\sqrt{n}$ and $\|\pi(u_a)\| \le \sqrt{1 - 1/n}$ yields
+\[
+0 \le w_{b, n} - w_{a, n} \le \sqrt{n - 1}\,\|\pi(w_b) - \pi(w_a)\|.
+\]
+Hence $4 r^2 \le \|w_a - w_b\|^2 \le n\,\|\pi(w_a) - \pi(w_b)\|^2$, so $\|\pi(w_a) - \pi(w_b)\| \ge 2 r / \sqrt{n}$ and $\|\pi(w_a) - \pi(w_b)\|_\infty \ge \delta = 2 r / \sqrt{n(n - 1)}$ for all distinct $a, b \in F$. Subdividing $[-2, 2]^{n-1}$ into $N^{n-1}$ subcubes of side length $< \delta$ with $N = \lfloor 4/\delta \rfloor + 1$ gives $|F| \le (4/\delta + 1)^{n-1}$ by pigeonhole, whence
+\[
+k \le 2 n\Bigl(\frac{4}{\delta} + 1\Bigr)^{n-1}
+= 2 n\Bigl(\frac{2\sqrt{n(n - 1)} + r}{r}\Bigr)^{n-1}.
+\]
+Since $d \le 1$ and $n \ge 2$, we have $2\sqrt{n(n - 1)} + r \le 2 n + \sqrt{2} \le 3 n$, so $4/\delta + 1 \le 3 n / \sqrt{2 d}$; squaring and multiplying by $d^{n-1}$ yields $k^2 d^{n-1} \le (2n)^2 (9 n^2 / 2)^{n-1}$.
+
+\textbf{Lower bound.} Let $M \ge 2$ be the unique integer with $(M - 1)^{n-1} < k \le M^{n-1}$. Set $L = 1/(2\sqrt{n - 1})$ and $\eta = 2 L / (M - 1) = 1/(\sqrt{n - 1}\,(M - 1))$. For each grid point $g \in \{0, \dots, M - 1\}^{n-1}$, define $u_g \in S^{n-1}$ on the northern spherical cap by setting its first $n - 1$ coordinates to $-L + g_r \eta \in [-L, L]$ (whose squares sum to at most $(n - 1) L^2 = 1/4$) and its last coordinate to $\sqrt{1 - \sum_{r=1}^{n-1} (-L + g_r \eta)^2} \ge \sqrt{3}/2$. Any two distinct grid points differ by at least $1$ in some coordinate, giving $\|u_g - u_{g'}\| \ge \eta$ directly. Select $k$ distinct grid vectors $u_1, \dots, u_k \in S^{n-1}$, and form the unit-circumradius polytope $P = \mathrm{conv}(V) \in \mathcal{P}_n^1$ where $V$ adjoins to $\{u_1, \dots, u_k\}$ the south pole $-e_n$, the antipode $-u_1$, and the $2(n - 1)$ southern-latitude points $\pm \frac{1}{2} e_r - \frac{\sqrt{3}}{2} e_n$ ($1 \le r \le n - 1$), all lying on $S^{n-1}$ with last coordinate $\le -\sqrt{3}/2$. Set $d_0 = \eta^2 / 4 = 1 / (4(n - 1)(M - 1)^2)$. Every $v \in V \setminus \{u_a\}$ satisfies $\|u_a - v\|^2 \ge \eta^2$ (either $v = u_c$ with $c \ne a$, or $(u_a - v)_n \ge \sqrt{3}$ gives $\|u_a - v\|^2 \ge 3 \ge 1 \ge \eta^2$), hence $\langle u_a, v \rangle = 1 - \frac{1}{2}\|u_a - v\|^2 \le 1 - 2 d_0$. Thus for any $a \ne b$ and any $v \in V$, $\langle u_a + u_b, v \rangle \le 2 - 2 d_0$, which extends by convexity to all $x \in P$ and certifies pairwise disjointness of the open solid caps $\widehat{C}_P(u_a, d_0)$ ($1 \le a \le k$). Hence $d_n^*(k) \ge d(P, k) \ge d_0$, giving
+\[
+(4(n - 1))^{n-1}\, k^2\, d_n^*(k)^{n-1}
+\ge (4(n - 1))^{n-1}\, (M - 1)^{2(n-1)}\,
+(4(n - 1)(M - 1)^2)^{-(n-1)} = 1.
+\]
+
+\textbf{Specialization to $n = 3$.} Setting $n = 3$ in the lower bound gives $1 \le 64 k^2 d_3^*(k)^2$, so $d_3^*(k) \ge 1/(8k)$. For the upper bound, if $k \le 4$ then $d_3^*(k) \le 1 \le 108/k$. If $k \ge 5$, Theorem 5.3(2)--(3) gives $d = d_3^*(k) \le 1/2$, hence $r = \sqrt{2 d} \le 1$; substituting $n = 3$ into the packing inequality and using $2\sqrt{6} + 1 < 5 + 1 = 6$ gives $k \le 6 (6 / \sqrt{2 d})^2 = 108 / d$, i.e., $d_3^*(k) \le 108/k$.
+\end{proof}
+
+\section{Affine-Invariant Jamming Depth: Simplices and Ellipsoids}
+
+Following Wlodek Kuperberg's remark \cite{ORourke2014} and the classical affine geometry of convex bodies \cite{DanzerGrunbaum1962,Grunbaum1963,Macbeath1951,Schneider2014,Thompson1996}, define for any convex body $K \subset \mathbb{R}^n$ and $k \ge 2$ the \emph{affine-invariant $k$-hole jamming depth}
+\[
+d_{\mathrm{aff}}(K, k) = \sup\bigl\{r \in (0, 1) : \exists\, u \in (S^{n-1})^k,
+C_K(u_i, r\, w_K(u_i)) \text{ pairwise disjoint}\bigr\}.
+\]
+A set $K \subset \mathbb{R}^n$ is an \emph{$n$-simplex} if $K = \mathrm{conv}\{v_0, \dots, v_n\}$ for an affinely independent tuple $(v_0, \dots, v_n)$, and is \emph{centrally symmetric} if there exists $c \in \mathbb{R}^n$ such that $x \in K$ implies $2c - x \in K$. When $K$ has constant width $W > 0$ (in particular, $K = B^n$ has constant width $W = 2$), $d_{\mathrm{aff}}(K, k) = d(K, k) / W$.
+
+\begin{theorem}[Affine invariance, simplex characterization, and ellipsoid minimality]
+For every $n \ge 2$:
+
+\begin{enumerate}
+\item Affine invariance: $d_{\mathrm{aff}}(A(K), k) = d_{\mathrm{aff}}(K, k)$ for every convex body $K \subset \mathbb{R}^n$, every invertible affine transformation $A : \mathbb{R}^n \to \mathbb{R}^n$, and every $k \ge 0$.
+\item Universal bounds: $0 \le d_{\mathrm{aff}}(K, k) \le 1/2$ for every convex body $K \subset \mathbb{R}^n$ and every $k \ge 2$.
+\item Simplex characterization at $k = n + 1$: for every convex body $K \subset \mathbb{R}^n$,
+\[
+d_{\mathrm{aff}}(K, n + 1) = \frac{1}{2} \iff K \text{ is an } n\text{-simplex}.
+\]
+\item Sharp ellipsoid minimality at $k = 3$: $d_{\mathrm{aff}}(A(B^n), 3) = 1/4$ for every invertible affine map $A$ of $\mathbb{R}^n$, and
+\[
+d_{\mathrm{aff}}(K, 3) \ge \frac{1}{4}
+\]
+for every centrally symmetric convex body $K \subset \mathbb{R}^n$.
+\item Three-dimensional benchmarks: $d_{\mathrm{aff}}(T, 4) = 1/2$ and $d_{\mathrm{aff}}(B^3, 4) = (3 - \sqrt{3})/6$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Write $A(x) = L(x) + b$ where $L : \mathbb{R}^n \to \mathbb{R}^n$ is an invertible linear map. Since $A$ is a homeomorphism of $\mathbb{R}^n$, $A(K)$ is a convex body with $\partial(A(K)) = A(\partial K)$. For any $u \in S^{n-1}$, set $w = (L^{-1})^*(u) \ne 0$ and $u' = w / \|w\| \in S^{n-1}$, so $\langle u', A(x) \rangle = \|w\|^{-1}(\langle u, x \rangle - \langle u, A^{-1}(0) \rangle)$. Taking suprema over $x \in K$ yields $h_{A(K)}(u') = \|w\|^{-1}(h_K(u) - \langle u, A^{-1}(0) \rangle)$ and $w_{A(K)}(u') = \|w\|^{-1} w_K(u)$, hence $A(x) \in C_{A(K)}(u', r\, w_{A(K)}(u'))$ if and only if $x \in C_K(u, r\, w_K(u))$. Thus $d_{\mathrm{aff}}(K, k) \le d_{\mathrm{aff}}(A(K), k)$; applying the same inequality to $A^{-1}$ gives equality.
+
+(2) Clearly $d_{\mathrm{aff}}(K, k) \ge 0$. Suppose $u_1, u_2 \in S^{n-1}$ have disjoint surface caps $C_K(u_1, r\, w_K(u_1))$ and $C_K(u_2, r\, w_K(u_2))$ with $r \in (0, 1)$. By Theorem 2.1(1), the corresponding open solid caps are disjoint. Choosing $x_i \in K$ with $\langle u_i, x_i \rangle = h_K(u_i)$, their midpoint $m = (x_1 + x_2)/2 \in K$ satisfies
+\[
+h_K(u_1) - \langle u_1, m \rangle = \langle u_1, x_1 - x_2 \rangle / 2 \le w_K(u_1)/2,
+\qquad
+h_K(u_2) - \langle u_2, m \rangle \le \frac{w_K(u_2)}{2}.
+\]
+If $r > 1/2$, then $m$ lies strictly inside both open solid caps, a contradiction. Hence $r \le 1/2$ and $d_{\mathrm{aff}}(K, k) \le 1/2$.
+
+(3) \textbf{Sufficiency.} If $K = \mathrm{conv}\{v_0, \dots, v_n\}$ is an $n$-simplex, let $u_i \in S^{n-1}$ ($i = 0, \dots, n$) be the inward-opposite (i.e., outward toward $v_i$) unit normal to the facet $F_i = \mathrm{conv}\{v_j : j \ne i\}$, so $\langle u_i, v_j \rangle = c_i$ is constant for all $j \ne i$ and $\langle u_i, v_i \rangle = c_i + w_i$ with $w_i = w_K(u_i) > 0$. For any $x = \sum_{j=0}^n \lambda_j v_j \in K$ ($\lambda_j \ge 0$, $\sum_j \lambda_j = 1$), one has $h_K(u_i) - \langle u_i, x \rangle = (1 - \lambda_i) w_i$. Thus $x \in \widehat{C}_K(u_i, \frac{1}{2} w_K(u_i))$ is equivalent to $\lambda_i > 1/2$, which cannot hold simultaneously for two distinct indices $i \ne j$ since $\lambda_i + \lambda_j \le 1$. This certifies $r = 1/2$ (hence $d_{\mathrm{aff}}(K, n + 1) \ge 1/2$, and equality by (2)).
+
+\textbf{Necessity.} Suppose $d_{\mathrm{aff}}(K, n + 1) = 1/2$. Choose $r_m \uparrow 1/2$ with unit tuples $u^{(m)} \in (S^{n-1})^{n+1}$ having disjoint caps of depth $r_m w_K(u_i^{(m)})$, and extract a convergent subsequence $u^{(m)} \to u \in (S^{n-1})^{n+1}$. Continuity of $h_K$ and $w_K$ passes disjointness to the limit: the open solid caps $\widehat{C}_K(u_i, \frac{1}{2} w_K(u_i))$ ($i = 0, \dots, n$) are pairwise disjoint, with every $w_K(u_i) > 0$. Choose $v_i \in K$ with $\langle u_i, v_i \rangle = h_K(u_i)$. For any ordered pair $i \ne j$, we have $\langle u_i, v_i - v_j \rangle \le w_K(u_i)$ and $\langle u_j, v_j - v_i \rangle \le w_K(u_j)$. If the strict inequality $\langle u_i, v_i - v_j \rangle < w_K(u_i)$ held, choosing $t \in (1/2, 1)$ sufficiently close to $1/2$ would give both $t\langle u_i, v_i - v_j \rangle < \frac{1}{2} w_K(u_i)$ and $(1 - t)\langle u_j, v_j - v_i \rangle \le (1 - t) w_K(u_j) < \frac{1}{2} w_K(u_j)$, placing $(1 - t)v_i + t v_j \in K$ in both open solid caps, a contradiction. Therefore, for every ordered pair $i \ne j$,
+\[
+\langle u_i, v_i - v_j \rangle = w_K(u_i), \qquad \text{i.e.,} \qquad
+\langle u_i, v_j \rangle = -h_K(-u_i).
+\]
+First, $(v_0, \dots, v_n)$ is affinely independent: if $\sum_{i=0}^n \mu_i v_i = 0$ with $\sum_{i=0}^n \mu_i = 0$, applying $\langle u_i, \cdot \rangle$ yields $\mu_i w_K(u_i) = 0$, hence $\mu_i = 0$ for all $i$. Thus $S = \mathrm{conv}\{v_0, \dots, v_n\} \subset K$ is an $n$-simplex. Second, every $x \in K$ has unique barycentric coordinates $x = \sum_{i=0}^n \lambda_i v_i$ with $\sum_{i=0}^n \lambda_i = 1$; applying $\langle u_i, \cdot \rangle$ gives $-h_K(-u_i) + \lambda_i w_K(u_i) = \langle u_i, x \rangle \ge -h_K(-u_i)$, forcing $\lambda_i \ge 0$ for all $i$, so $x \in S$. Hence $K = S$ is an $n$-simplex. (Compare the antipodal-simplex characterization of Danzer and Gr\"unbaum \cite{DanzerGrunbaum1962}.)
+
+(4) For $B^n$, every $u \in S^{n-1}$ has $w_{B^n}(u) = 2$, so $d_{\mathrm{aff}}(B^n, k) = d(B^n, k)/2$. At $k = 3$, Theorem 2.2(2) and $\min_{i \ne j} \langle u_i, u_j \rangle \le -1/2$ (from $0 \le \|u_1 + u_2 + u_3\|^2 = 3 + 2\sum_{i < j} \langle u_i, u_j \rangle$, attained by an equilateral triangle in $\mathbb{R}^2 \times \{0\}^{n-2}$) give $d(B^n, 3) = 1 - \sqrt{(1 - 1/2)/2} = 1/2$, hence $d_{\mathrm{aff}}(B^n, 3) = 1/4$, and $d_{\mathrm{aff}}(A(B^n), 3) = 1/4$ by (1).
+
+Now let $K \subset \mathbb{R}^n$ be any centrally symmetric convex body. Translating by its center (using (1)), assume $K = -K$ with $0 \in \mathrm{int}(K)$. Then the support function $h_K$ is a Minkowski norm on $\mathbb{R}^n$ (the norm of the polar body $K^\circ$ \cite{Schneider2014,Thompson1996}): it is continuous, positively homogeneous, subadditive, strictly positive on $\mathbb{R}^n \setminus \{0\}$, and even ($h_K(-v) = h_K(v)$, so $w_K(v) = 2 h_K(v)$). On the two-dimensional plane $E = \mathrm{span}(e_1, e_2) \subset \mathbb{R}^n$, connect $e_1$ to $-e_1$ via a continuous nonvanishing path $\eta : [0, 2] \to E \setminus \{0\}$ (the two-segment path from $e_1$ through $e_2$ to $-e_1$) and normalize by $h_K$:
+\[
+\gamma(s) = \frac{\eta(s)}{h_K(\eta(s))} \qquad (s \in [0, 2]),
+\]
+so $h_K(\gamma(s)) = 1$, $\gamma(0) = v_1 = e_1 / h_K(e_1)$, and $\gamma(2) = -v_1$. The continuous map $s \mapsto h_K(\gamma(s) - v_1)$ equals $0$ at $s = 0$ and $h_K(-2 v_1) = 2$ at $s = 2$, so by the intermediate value theorem there exists $s_* \in (0, 2)$ with $h_K(\gamma(s_*) - v_1) = 1$. Setting $v_2 = -\gamma(s_*)$ and $v_3 = \gamma(s_*) - v_1$, evenness of $h_K$ ensures that $v_1, v_2, v_3$ are nonzero and satisfy
+\[
+h_K(v_1) = h_K(v_2) = h_K(v_3) = 1, \qquad v_1 + v_2 + v_3 = 0.
+\]
+Define $u_i = v_i / \|v_i\| \in S^{n-1}$ ($i = 1, 2, 3$). Since $w_K(u_i) = 2 h_K(u_i)$, any point $x \in \widehat{C}_K(u_i, \frac{1}{4} w_K(u_i))$ satisfies $\langle u_i, x \rangle > \frac{1}{2} h_K(u_i)$, equivalently $\langle v_i, x \rangle > 1/2$ by positive homogeneity. If $x \in K$ belonged to two distinct caps $i \ne j$, letting $l$ be the remaining index would yield
+\[
+1 < \langle v_i + v_j, x \rangle = \langle -v_l, x \rangle \le h_K(-v_l) = h_K(v_l) = 1,
+\]
+a contradiction. Thus the three open surface caps $C_K(u_i, r\, w_K(u_i))$ are pairwise disjoint for every $r \in (0, 1/4]$, proving $d_{\mathrm{aff}}(K, 3) \ge 1/4$.
+
+(5) By (3), $d_{\mathrm{aff}}(T, 4) = 1/2$. For $B^3$ at $k = 4$, $0 \le \|\sum_{i=1}^4 u_i\|^2 = 4 + 2\sum_{i < j} \langle u_i, u_j \rangle$ implies $\min_{i \ne j} \langle u_i, u_j \rangle \le -1/3$, with equality for the four corner normals of $T$; Theorem 2.2(2) then gives $d(B^3, 4) = 1 - \sqrt{(1 - 1/3)/2} = 1 - 1/\sqrt{3}$ and hence $d_{\mathrm{aff}}(B^3, 4) = d(B^3, 4)/2 = (3 - \sqrt{3})/6$.
+\end{proof}
+
+\subsection{Unified resolution of the three-dimensional problem}
+
+Combining Theorems 3.2, 4.1--4.5, 5.1--5.4, and 6.1 yields the complete answer to Joseph O'Rourke's question \cite{ORourke2014}.
+
+\begin{theorem}[Complete resolution of the three-dimensional $k$-hole jamming problem]
+In $\mathbb{R}^3$:
+
+\begin{enumerate}
+\item Unit cube $C \in \mathcal{P}_3^1$: $d(C, 2) = 1$; $d(C, 3) = d(C, 4) = 2/3$; $439/(625\sqrt{3}) < d(C, 5) < 427/1000$ with $d < 3507/(5000\sqrt{3})$ on all $\mathbb{Z}_2$-symmetric $P_5$ configurations; $d(C, 6) = 2/(3\sqrt{3})$ uniquely attained by equatorial six-cycles; $302031/(500000\sqrt{3}) < d(C, 7) \le 2\sqrt{7}/15$ strictly exceeding the exact $S_3$-symmetric root $s_7 < 302029/(500000\sqrt{3})$ of $P_7(s_7) = 0$; $d(C, 8) = 1/3$ uniquely attained by permutations of the eight cuboctahedron corner normals; and $d(C, k) = 0$ for all $k \ge 9$.
+\item Extremal unit-circumradius polyhedra: for every $k \ge 2$, there exists $P \in \mathcal{P}_3^1$ attaining $d(P, k) = d_3^*(k) = \sup_{Q \in \mathcal{K}_3^1} d(Q, k)$; $d_3^*(2) = 1$, $d_3^*(3) = 3/4 = d(B_{\triangle}, 3)$, $d_3^*(4) = 2/3 = d(T, 4) = d(C, 4)$ (so every $Q \in \mathcal{P}_3^1$ satisfies $d(Q, 4) \le d(T, 4)$), $d_3^*(5) = d_3^*(6) = 1/2 = d(O_3, 6)$ (with $O_3$ unique up to congruence among $6$-vertex maximizers at $k = 6$), $d_3^*(k) < 1/2$ for all $k \ge 7$, and $1/(8k) \le d_3^*(k) \le 108/k$ for all $k \ge 2$.
+\item Affine-invariant depth: for every convex body $K \subset \mathbb{R}^3$, $d_{\mathrm{aff}}(K, 4) = 1/2$ if and only if $K$ is a tetrahedron; $d_{\mathrm{aff}}(B^3, 3) = 1/4$; and $d_{\mathrm{aff}}(K, 3) \ge 1/4$ whenever $K$ is centrally symmetric.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Assemble Theorems 3.2, 4.1, 4.2, 4.3, 4.4, 4.5, 5.1, 5.2, 5.3, 5.4, and 6.1 at $n = 3$.
+\end{proof}
+
+Several natural open problems are highlighted by our symmetry-breaking theorems: determining the exact algebraic values (and proving uniqueness of the chiral and $\mathbb{Z}_2$-symmetric maximizers) of $d(C, 5)$ and $d(C, 7)$, evaluating $d_3^*(7)$ and $d_3^*(8)$ exactly, and identifying the sharp asymptotic constant $\lim_{k \to \infty} k\, d_3^*(k)$ (if the limit exists) in comparison with the spherical Tammes constant of $B^3$.
+
+\section{Formalization Summary}
+
+All definitions and theorems of Sections 2--6 have been formally verified in Lean 4 within the namespace \leanid{Mathoverflow154900}, depending exclusively on the standard foundational axioms \leanid{propext}, \leanid{Classical.choice}, and \leanid{Quot.sound} with zero unproven assumptions. Tables 3 and 4 list the exported definitions and theorems with exact line numbers in the formalization module.
+
+\begin{table}[htbp]
+\centering
+\caption{Exported definitions in namespace \texttt{Mathoverflow154900} (\texttt{Mathoverflow154900.lean}).}
+\label{tab:defs}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}@{}}
+\toprule
+Paper symbol or notion & Formal declarations and source lines \\
+\midrule
+$\mathbb{R}^n$, $h_P(u)$, $w_P(u)$ & \leandecl{Euc}{29}, \leandecl{supportHeight}{32}, \leandecl{directionalWidth}{36} \\
+\addlinespace[2pt]
+$\widehat{C}_P(u, d)$, $C_P(u, d)$ & \leandecl{solidCap}{40}, \leandecl{surfaceCap}{44} \\
+\addlinespace[2pt]
+Admissibility, $d(P, k)$, optimality & \leandecl{IsAdmissibleHoleConfig}{49}, \leandecl{jammingDepth}{55}, \leandecl{IsOptimalHoleConfig}{59} \\
+\addlinespace[2pt]
+Convex bodies, polytopes, $\mathcal{K}_n^1$, $\mathcal{P}_n^1$ & \leandecl{IsConvexBody}{63}, \leandecl{IsConvexPolytope}{67}, \leandecl{HasMinCircumradiusOne}{71}, \leandecl{IsUnitCircumradiusBody}{76}, \leandecl{IsUnitCircumradiusPolytope}{80} \\
+\addlinespace[2pt]
+$d_n^*(k)$, extreme point & \leandecl{extremalDepth}{84}, \leandecl{IsExtremePoint}{88} \\
+\addlinespace[2pt]
+$C_n$, $C$, corner and parity normals & \leandecl{unitHypercube}{93}, \leandecl{unitCube}{97}, \leandecl{IsSignVector}{100}, \leandecl{cornerNormal}{104}, \leandecl{IsCornerNormal}{108}, \leandecl{IsParityCornerNormal}{112} \\
+\addlinespace[2pt]
+$\Phi_n(u, v)$, $g_{s, \tau}$, equatorial $6$-cycle & \leandecl{cubePairSep}{117}, \leandecl{cubeSymm}{123}, \leandecl{IsEquatorialSixCycle}{128} \\
+\addlinespace[2pt]
+$\mathbb{Z}_2$ $P_5$, $S_3$ $k = 7$, $P_7(s)$ & \leandecl{IsZ2SymmetricP5Config}{136}, \leandecl{IsS3SymmetricK7Config}{150}, \leandecl{cubeSevenSymPoly}{165} \\
+\addlinespace[2pt]
+$\Delta_n$, $T$, $O_n$, cross-polytope, $B_{\triangle}$ & \leandecl{IsRegularUnitSimplex}{171}, \leandecl{regularTetrahedron}{178}, \leandecl{standardCrossPolytope}{187}, \leandecl{IsRegularUnitCrossPolytope}{192}, \leandecl{unitTriangularBipyramid}{198} \\
+\addlinespace[2pt]
+$n$-simplex, symmetry, $d_{\mathrm{aff}}(K, k)$ & \leandecl{IsSimplex}{208}, \leandecl{IsCentrallySymmetric}{212}, \leandecl{affineJammingDepth}{216} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exported theorems in namespace \texttt{Mathoverflow154900} (\texttt{Mathoverflow154900.lean}).}
+\label{tab:thms}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper theorem & Formal theorem and source line \\
+\midrule
+Theorem 2.1 & \leandecl{surfaceCap\_disjoint\_iff\_and\_attainment}{822} \\
+Theorem 2.2 & \leandecl{polytope\_vertex\_dichotomy\_and\_ball\_pos}{1182} \\
+Theorem 3.1 & \leandecl{hypercube\_cap\_disjoint\_iff}{1679} \\
+Theorem 3.2 & \leandecl{hypercube\_four\_cycle\_and\_exact\_regimes}{2611} \\
+Theorem 4.1 & \leandecl{cube\_three\_and\_four\_eq\_unique}{3183} \\
+Theorem 4.2 & \leandecl{cube\_five\_chiral\_symmetry\_breaking}{3899} \\
+Theorem 4.3 & \leandecl{cube\_six\_eq\_unique}{4459} \\
+Theorem 4.4 & \leandecl{cube\_seven\_symmetry\_breaking}{5203} \\
+Theorem 4.5 & \leandecl{cube\_eight\_and\_beyond}{5224} \\
+Theorem 5.1 & \leandecl{regular\_simplex\_jammingDepth}{5512} \\
+Theorem 5.2 & \leandecl{extremal\_polytope\_exists}{6578} \\
+Theorem 5.3 & \leandecl{extremal\_depth\_spectrum\_and\_rigidity}{7348} \\
+Theorem 5.4 & \leandecl{extremal\_depth\_asymptotic\_scaling}{8038} \\
+Theorem 6.1 & \leandecl{affine\_jammingDepth\_extremals}{8752} \\
+Theorem 6.2 & \leandecl{mathoverflow\_154900}{8801} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{14}
+
+\bibitem{Boroczky2004}
+K. B\"or\"oczky, Jr., \emph{Finite Packing and Covering}, Cambridge Tracts in Mathematics, vol.~154, Cambridge University Press, Cambridge, 2004, \doi{10.1017/CBO9780511546587}.
+
+\bibitem{DanzerGrunbaum1962}
+L. Danzer and B. Gr\"unbaum, \emph{\"Uber zwei Probleme bez\"uglich konvexer K\"orper von P. Erd\H{o}s und von V. L. Klee}, Math. Z. \textbf{79} (1962), no.~1, 95--99, \doi{10.1007/BF01193107}.
+
+\bibitem{FejesTothKuperberg2023}
+L. Fejes T\'oth, G. Fejes T\'oth, and W. Kuperberg, \emph{Lagerungen: Arrangements in the Plane, on the Sphere, and in Space}, Grundlehren der mathematischen Wissenschaften, vol.~360, Springer, Cham, 2023, \doi{10.1007/978-3-031-21800-2}.
+
+\bibitem{Grunbaum1963}
+B. Gr\"unbaum, \emph{Measures of symmetry for convex sets}, in \emph{Convexity}, Proc. Sympos. Pure Math., vol.~7, Amer. Math. Soc., Providence, RI, 1963, pp.~233--270, \doi{10.1090/pspum/007/0156259}.
+
+\bibitem{Grunbaum2003}
+B. Gr\"unbaum, \emph{Convex Polytopes}, 2nd ed., Graduate Texts in Mathematics, vol.~221, Springer-Verlag, New York, 2003, \doi{10.1007/978-1-4613-0019-9}.
+
+\bibitem{HabichtVanDerWaerden1951}
+W. Habicht and B. L. van der Waerden, \emph{Lagerung von Punkten auf der Kugel}, Math. Ann. \textbf{123} (1951), no.~1, 223--234, \doi{10.1007/BF02054950}.
+
+\bibitem{Macbeath1951}
+A. M. Macbeath, \emph{A compactness theorem for affine equivalence-classes of convex regions}, Canad. J. Math. \textbf{3} (1951), 54--61, \doi{10.4153/CJM-1951-008-7}.
+
+\bibitem{MusinTarasov2015}
+O. R. Musin and A. S. Tarasov, \emph{The Tammes problem for $N = 14$}, Exp. Math. \textbf{24} (2015), no.~4, 460--468, \doi{10.1080/10586458.2015.1022842}.
+
+\bibitem{ORourke2014}
+Joseph O'Rourke, \emph{Convex polyhedra jammed in $k$ disjoint holes}, MathOverflow question 154900, January 18, 2014, \url{https://mathoverflow.net/questions/154900}.
+
+\bibitem{Radon1921}
+J. Radon, \emph{Mengen konvexer K\"orper, die einen gemeinsamen Punkt enthalten}, Math. Ann. \textbf{83} (1921), no.~1--2, 113--115, \doi{10.1007/BF01464231}.
+
+\bibitem{Rankin1955}
+R. A. Rankin, \emph{The closest packing of spherical caps in $n$ dimensions}, Proc. Glasgow Math. Assoc. \textbf{2} (1955), no.~3, 139--144, \doi{10.1017/S2040618500033219}.
+
+\bibitem{Schneider2014}
+R. Schneider, \emph{Convex Bodies: The Brunn--Minkowski Theory}, 2nd expanded ed., Encyclopedia of Mathematics and its Applications, vol.~151, Cambridge University Press, Cambridge, 2014, \doi{10.1017/CBO9781139003858}.
+
+\bibitem{Tammes1930}
+P. M. L. Tammes, \emph{On the origin of number and arrangement of the places of exit on the surface of pollen-grains}, Recueil Trav. Bot. N\'eerl. \textbf{27} (1930), 1--84.
+
+\bibitem{Thompson1996}
+A. C. Thompson, \emph{Minkowski Geometry}, Encyclopedia of Mathematics and its Applications, vol.~63, Cambridge University Press, Cambridge, 1996, \doi{10.1017/CBO9781107325845}.
+
+\end{thebibliography}
+
+\end{document}

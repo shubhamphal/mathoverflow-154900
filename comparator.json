@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow154900.surfaceCap_disjoint_iff_and_attainment",
+    "Mathoverflow154900.polytope_vertex_dichotomy_and_ball_pos",
+    "Mathoverflow154900.hypercube_cap_disjoint_iff",
+    "Mathoverflow154900.hypercube_four_cycle_and_exact_regimes",
+    "Mathoverflow154900.cube_three_and_four_eq_unique",
+    "Mathoverflow154900.cube_five_chiral_symmetry_breaking",
+    "Mathoverflow154900.cube_six_eq_unique",
+    "Mathoverflow154900.cube_seven_symmetry_breaking",
+    "Mathoverflow154900.cube_eight_and_beyond",
+    "Mathoverflow154900.regular_simplex_jammingDepth",
+    "Mathoverflow154900.extremal_polytope_exists",
+    "Mathoverflow154900.extremal_depth_spectrum_and_rigidity",
+    "Mathoverflow154900.extremal_depth_asymptotic_scaling",
+    "Mathoverflow154900.affine_jammingDepth_extremals",
+    "Mathoverflow154900.mathoverflow_154900"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
